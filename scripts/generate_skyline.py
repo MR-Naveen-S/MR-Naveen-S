@@ -5,7 +5,7 @@ Animation sequence (15s loop):
 2. Collapses into the original flat 2D GitHub contribution grid
 3. The grid tilts backward onto the horizontal land axis and obsidian-glass
    cosmic skyscrapers elevate from each cell by commit count, with lit windows,
-   cast shadows, beacons, a reflective floor and a shooting-star sky.
+   depth fog, beacons, a reflective floor and a shooting-star sky.
 
 Usage:
     python generate_cosmic_skyline.py                 # live data (GITHUB_USERNAME / GITHUB_TOKEN)
@@ -39,13 +39,21 @@ HELLO_FONT: dict[str, list[str]] = {
     "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
 }
 
-# Per-tier palette: (front gradient, side gradient, top face, edge highlight)
+# Flat 2D palette per tier: (body, shaded half, roof accent, window glow)
 TIERS = {
-    1: ("url(#t1Front)", "url(#t1Side)", "#38bdf8", "#38bdf8"),
-    2: ("url(#t2Front)", "url(#t2Side)", "#60a5fa", "#60a5fa"),
-    3: ("url(#t3Front)", "url(#t3Side)", "#a5b4fc", "#818cf8"),
-    4: ("url(#t4Front)", "url(#t4Side)", "#e9d5ff", "#c4b5fd"),
+    1: ("#1f4f80", "#163c66", "#38bdf8", "#bae6fd"),
+    2: ("#2d62bd", "#214b98", "#60a5fa", "#dbeafe"),
+    3: ("#5262e6", "#3d49bf", "#a5b4fc", "#e0e7ff"),
+    4: ("#6a54e0", "#5040b8", "#f0abfc", "#fdf4ff"),
 }
+BG_FOG = "#0a1230"
+
+
+def mix(c1: str, c2: str, t: float) -> str:
+    """Blend hex colour c1 toward c2 by t (0..1) - used for depth fog on back rows."""
+    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
 
 
 # --------------------------------------------------------------------------- #
@@ -267,36 +275,6 @@ def fmt_pts(pts: list[tuple[float, float]]) -> str:
 # --------------------------------------------------------------------------- #
 # Towers
 # --------------------------------------------------------------------------- #
-def draw_prism(
-    x0: float,
-    w: float,
-    y_bot: float,
-    h_left: float,
-    h_right: float,
-    dx: float,
-    dy: float,
-    front_fill: str,
-    side_fill: str,
-    top_fill: str,
-    edge_color: str,
-) -> str:
-    """Draw a 3D glass prism with sheen, rim light and crisp edges."""
-    yl = y_bot - h_left
-    yr = y_bot - h_right
-    p_front = [(x0, yl), (x0 + w, yr), (x0 + w, y_bot), (x0, y_bot)]
-    p_side = [(x0 + w, yr), (x0 + w + dx, yr + dy), (x0 + w + dx, y_bot + dy), (x0 + w, y_bot)]
-    p_top = [(x0, yl), (x0 + dx, yl + dy), (x0 + w + dx, yr + dy), (x0 + w, yr)]
-    front_pts = fmt_pts(p_front)
-    return (
-        f'<polygon points="{fmt_pts(p_side)}" fill="{side_fill}" stroke="#020510" stroke-width="0.4"/>'
-        f'<polygon points="{front_pts}" fill="{front_fill}" stroke="#020510" stroke-width="0.4"/>'
-        f'<polygon points="{front_pts}" fill="url(#sheen)"/>'
-        f'<polygon points="{fmt_pts(p_top)}" fill="{top_fill}" stroke="{edge_color}" stroke-opacity="0.75" stroke-width="0.5"/>'
-        f'<line x1="{x0:.1f}" y1="{yl:.1f}" x2="{x0:.1f}" y2="{y_bot:.1f}" stroke="{edge_color}" stroke-opacity="0.35" stroke-width="0.6"/>'
-        f'<line x1="{x0 + w:.1f}" y1="{yr:.1f}" x2="{x0 + w:.1f}" y2="{y_bot:.1f}" stroke="#e0f2fe" stroke-opacity="0.28" stroke-width="0.5"/>'
-    )
-
-
 def lit_windows(
     rng: random.Random, x0: float, w: float, y_bot: float, h: float, density: float = 0.58
 ) -> tuple[str, str]:
@@ -321,86 +299,79 @@ def lit_windows(
     return "".join(cool), "".join(warm)
 
 
-def build_architectural_tower(
-    d: ContributionDay, h: float, cell_w: float, dx: float, dy: float
-) -> str:
-    """Build a sleek obsidian-glass & starlight skyscraper anchored at (0, 0)."""
+def flat_block(x0: float, w: float, y_bot: float, h: float, body: str, shade: str, accent: str) -> str:
+    """Flat front-elevation block: body, shaded right third, and a bright roof line."""
+    y_top = y_bot - h
+    return (
+        f'<rect x="{x0:.1f}" y="{y_top:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{body}"/>'
+        f'<rect x="{x0 + w * 0.66:.1f}" y="{y_top:.1f}" width="{w * 0.34:.1f}" height="{h:.1f}" fill="{shade}"/>'
+        f'<rect x="{x0:.1f}" y="{y_top:.1f}" width="{w:.1f}" height="1.3" fill="{accent}"/>'
+    )
+
+
+def build_architectural_tower(d: ContributionDay, h: float, cell_w: float, fog: float = 0.0) -> str:
+    """Build a flat 2D skyscraper silhouette anchored at (0, 0); fog dims distant rows."""
     rng = random.Random(d.date)
     tier = tier_of(d)
-    front, side, top, edge = TIERS[tier]
+    body, shade, accent, glow = TIERS[tier]
+    body, shade = mix(body, BG_FOG, fog), mix(shade, BG_FOG, fog)
+    accent = mix(accent, BG_FOG, fog * 0.6)
+    win_op = 0.85 - fog * 0.8
     cool_d: list[str] = []
     warm_d: list[str] = []
 
-    def add_windows(x0: float, w: float, y_bot: float, hh: float, dens: float = 0.58) -> None:
+    def add_windows(x0: float, w: float, y_bot: float, hh: float, dens: float) -> None:
         c, wm = lit_windows(rng, x0, w, y_bot, hh, dens)
         cool_d.append(c)
         warm_d.append(wm)
 
     parts: list[str] = [f"<title>{d.date}: {d.count} contribution{'s' if d.count != 1 else ''}</title>"]
-
-    # Glowing base plinth on the land cell
-    plinth = [(-1.5, 1.0), (dx - 1.5, dy - 0.5), (cell_w + dx + 1.5, dy - 0.5), (cell_w + 1.5, 1.0)]
-    parts.append(f'<polygon points="{fmt_pts(plinth)}" fill="{edge}" fill-opacity="0.22"/>')
-
+    parts.append(f'<rect x="-1.5" y="-1" width="{cell_w + 3:.1f}" height="2.4" rx="1.2" fill="{accent}" fill-opacity="0.35"/>')
     tail = ""
+
     if tier == 4:
-        # Supertall stepped citadel with a starlight crown and magenta beacon
-        h1, h2, h3 = h * 0.36, h * 0.74, h
-        parts.append(draw_prism(0.0, cell_w, 0.0, h1, h1, dx, dy, front, side, "#a5b4fc", edge))
+        h1, h2 = h * 0.38, h * 0.74
+        parts.append(flat_block(0.0, cell_w, 0.0, h1, body, shade, accent))
         add_windows(0.0, cell_w, 0.0, h1, 0.62)
-        parts.append(
-            draw_prism(1.6, cell_w - 3.2, -h1, h2 - h1, h2 - h1, dx * 0.85, dy * 0.85, front, side, "#c4b5fd", edge)
-        )
-        add_windows(1.6, cell_w - 3.2, -h1, h2 - h1, 0.66)
-        parts.append(
-            draw_prism(3.4, cell_w - 6.8, -h2, h3 - h2, h3 - h2 + 4.5, dx * 0.7, dy * 0.7,
-                       "url(#t4Crown)", side, "#ffffff", "#f5d0fe")
-        )
-        # Glowing setback bands
-        for yb, x_a, x_b in ((-h1, 0.0, cell_w), (-h2, 1.6, cell_w - 1.6)):
-            parts.append(
-                f'<line x1="{x_a:.1f}" y1="{yb:.1f}" x2="{x_b:.1f}" y2="{yb:.1f}" '
-                f'stroke="#f0abfc" stroke-opacity="0.75" stroke-width="0.9"/>'
-            )
-        sx = cell_w / 2.0 + dx * 0.35
-        sy = -h + dy * 0.35 - 2.0
+        parts.append(flat_block(2.0, cell_w - 4.0, -h1, h2 - h1, body, shade, accent))
+        add_windows(2.0, cell_w - 4.0, -h1, h2 - h1, 0.66)
+        parts.append(flat_block(4.2, cell_w - 8.4, -h2, h - h2, mix("#e9d5ff", BG_FOG, fog), mix("#c4b5fd", BG_FOG, fog), "#ffffff"))
+        sx, sy = cell_w / 2.0, -h
         tail = (
-            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 18:.1f}" stroke="#f5d0fe" stroke-width="1.1"/>'
-            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 18:.1f}" r="2.6" fill="#f0abfc" filter="url(#glow)"/>'
+            f'<rect x="{sx - 0.6:.1f}" y="{sy - 20:.1f}" width="1.2" height="20" fill="{accent}"/>'
+            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 20:.1f}" r="2.4" fill="#f0abfc" filter="url(#glow)"/>'
         )
     elif tier == 3:
-        # Slanted-crown sapphire spire
-        parts.append(draw_prism(0.5, cell_w - 1.0, 0.0, h, h * 0.88, dx, dy, front, side, top, edge))
-        add_windows(0.5, cell_w - 1.0, 0.0, h * 0.85, 0.6)
-        sx = 3.0 + dx * 0.5
-        sy = -h + dy * 0.5
+        w = cell_w - 1.0
+        yl, yr = -h, -h * 0.86
+        parts.append(f'<polygon points="{fmt_pts([(0.5, yl), (0.5 + w, yr), (0.5 + w, 0), (0.5, 0)])}" fill="{body}"/>')
+        ys = yl + (yr - yl) * 0.66
+        parts.append(f'<polygon points="{fmt_pts([(0.5 + w * 0.66, ys), (0.5 + w, yr), (0.5 + w, 0), (0.5 + w * 0.66, 0)])}" fill="{shade}"/>')
+        parts.append(f'<line x1="0.5" y1="{yl:.1f}" x2="{0.5 + w:.1f}" y2="{yr:.1f}" stroke="{accent}" stroke-width="1.4"/>')
+        add_windows(0.5, w, 0.0, h * 0.84, 0.6)
+        sx = 0.5 + w * 0.2
         tail = (
-            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 11:.1f}" stroke="#c7d2fe" stroke-width="1"/>'
-            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 11:.1f}" r="2" fill="#a5b4fc" filter="url(#glow)"/>'
+            f'<rect x="{sx - 0.5:.1f}" y="{yl - 12:.1f}" width="1" height="12" fill="{accent}"/>'
+            f'<circle class="beacon" cx="{sx:.1f}" cy="{yl - 12:.1f}" r="2" fill="#a5b4fc" filter="url(#glow)"/>'
         )
     elif tier == 2:
-        # Stepped setback tower
-        h1 = h * 0.56
-        parts.append(draw_prism(0.4, cell_w - 0.8, 0.0, h1, h1, dx, dy, front, side, top, edge))
+        h1 = h * 0.58
+        parts.append(flat_block(0.4, cell_w - 0.8, 0.0, h1, body, shade, accent))
         add_windows(0.4, cell_w - 0.8, 0.0, h1, 0.55)
-        parts.append(
-            draw_prism(2.2, cell_w - 4.4, -h1, h - h1, h - h1, dx * 0.8, dy * 0.8, front, side, "#bfdbfe", edge)
-        )
-        add_windows(2.2, cell_w - 4.4, -h1, h - h1, 0.6)
+        parts.append(flat_block(2.6, cell_w - 5.2, -h1, h - h1, body, shade, accent))
+        add_windows(2.6, cell_w - 5.2, -h1, h - h1, 0.6)
     else:
-        # Low-rise obsidian pod
-        parts.append(draw_prism(0.8, cell_w - 1.6, 0.0, h * 0.86, h, dx * 0.9, dy * 0.9, front, side, top, edge))
+        parts.append(flat_block(0.8, cell_w - 1.6, 0.0, h, body, shade, accent))
         add_windows(0.8, cell_w - 1.6, 0.0, h * 0.82, 0.5)
+        if h > 30:
+            parts.append(f'<rect x="{cell_w * 0.55:.1f}" y="{-h - 3:.1f}" width="3.4" height="3" fill="{shade}"/>')
 
-    cool = "".join(cool_d)
-    warm = "".join(warm_d)
+    cool, warm = "".join(cool_d), "".join(warm_d)
     flick = ("win-flick-a", "win-flick-b", "")[rng.randrange(3)]
     if cool:
-        parts.append(
-            f'<path d="{cool}" fill="none" stroke="#bae6fd" stroke-opacity="0.8" stroke-width="2" class="{flick}"/>'
-        )
+        parts.append(f'<path d="{cool}" fill="none" stroke="{glow}" stroke-opacity="{win_op:.2f}" stroke-width="2" class="{flick}"/>')
     if warm:
-        parts.append(f'<path d="{warm}" fill="none" stroke="#fde68a" stroke-opacity="0.9" stroke-width="2"/>')
+        parts.append(f'<path d="{warm}" fill="none" stroke="#fde68a" stroke-opacity="{win_op + 0.05:.2f}" stroke-width="2"/>')
     parts.append(tail)
     return "".join(parts)
 
@@ -561,7 +532,7 @@ def render_skyline_svg(
 
     pivot_x, pivot_y = 600.0, 440.0
     land_scale_y = 0.40
-    land_skew_deg = -30.0
+    land_skew_deg = 0.0
     tan_skew = math.tan(math.radians(land_skew_deg))
 
     def to_land(px: float, py: float) -> tuple[float, float]:
@@ -569,8 +540,6 @@ def render_skyline_svg(
         dx = (px - pivot_x) + dy * tan_skew
         return pivot_x + dx, pivot_y + dy
 
-    depth_x = -(cell_h * land_scale_y) * tan_skew
-    depth_y = -(cell_h * land_scale_y)
 
     # Month / weekday labels --------------------------------------------------
     month_labels_svg: list[str] = []
@@ -598,7 +567,6 @@ def render_skyline_svg(
     base_pads_svg: list[str] = []
     hello_svg: list[str] = []
     github_tiles_svg: list[str] = []
-    shadows_svg: list[str] = []
     buildings_svg: list[str] = []
 
     for d in sorted(days, key=lambda item: (item.row, -item.col)):
@@ -628,20 +596,10 @@ def render_skyline_svg(
             bx, by = to_land(x, y + cell_h)
             h = skyscraper_height(d.count, max_count)
 
-            # Cast shadow: moon sits top-right, so shadows fall toward the viewer's left.
-            length = min(h * 0.5, 64.0)
-            shadow = [
-                (bx, by),
-                (bx + cell_w, by),
-                (bx + cell_w - length, by + length * 0.3),
-                (bx - length, by + length * 0.3),
-            ]
-            shadows_svg.append(f'<polygon points="{fmt_pts(shadow)}" fill="#010208" fill-opacity="0.38"/>')
-
             delay_ms = d.col * 12
-            tower_inner = build_architectural_tower(d, h, cell_w, depth_x, depth_y)
+            tower_inner = build_architectural_tower(d, h, cell_w, fog=(6 - d.row) / 6.0 * 0.5)
             buildings_svg.append(
-                f'<g transform="translate({bx:.1f},{by:.1f})">'
+                f'<g transform="translate({bx + (d.row - 3) * 2.6:.1f},{by:.1f})">'
                 f'<g class="elevate" style="animation-delay:{delay_ms}ms">{tower_inner}</g>'
                 f"</g>"
             )
@@ -757,21 +715,6 @@ def render_skyline_svg(
       <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
     </radialGradient>
 
-    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
-      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.16"/>
-      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.02"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
-    </linearGradient>
-    <linearGradient id="t1Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1f4d7a"/><stop offset="100%" stop-color="#070d20"/></linearGradient>
-    <linearGradient id="t1Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#14304f"/><stop offset="100%" stop-color="#03060f"/></linearGradient>
-    <linearGradient id="t2Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2d62bd"/><stop offset="100%" stop-color="#0a1230"/></linearGradient>
-    <linearGradient id="t2Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1a3a86"/><stop offset="100%" stop-color="#050914"/></linearGradient>
-    <linearGradient id="t3Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5b6cf0"/><stop offset="55%" stop-color="#232b73"/><stop offset="100%" stop-color="#080d22"/></linearGradient>
-    <linearGradient id="t3Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3441a5"/><stop offset="100%" stop-color="#050818"/></linearGradient>
-    <linearGradient id="t4Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#67e8f9"/><stop offset="28%" stop-color="#6366f1"/><stop offset="68%" stop-color="#27226b"/><stop offset="100%" stop-color="#070a1c"/></linearGradient>
-    <linearGradient id="t4Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5b4fe0"/><stop offset="45%" stop-color="#1c1a5c"/><stop offset="100%" stop-color="#04050f"/></linearGradient>
-    <linearGradient id="t4Crown" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#a5b4fc"/></linearGradient>
 
     <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="2.6" result="blur"/>
@@ -809,7 +752,6 @@ def render_skyline_svg(
       <g class="github-layer">{''.join(github_tiles_svg)}</g>
     </g>
 
-    <g class="city-fade">{''.join(shadows_svg)}</g>
     <g>{''.join(buildings_svg)}</g>
 
     <g font-family="{SANS}" font-size="11.5" fill="#94a3b8">
