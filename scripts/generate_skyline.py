@@ -1,4 +1,10 @@
-"""Generate a cosmic 3D isometric skyscraper SVG from GitHub contributions."""
+"""Generate a cosmic 3D isometric skyscraper SVG from GitHub contributions.
+
+Animation sequence (14s loop):
+1. HELLO text illuminated across the contribution grid
+2. Collapses into the original GitHub contribution tiles
+3. Elevates into 3D cosmic skyscrapers whose heights scale with daily contributions
+"""
 
 from __future__ import annotations
 
@@ -13,6 +19,60 @@ from pathlib import Path
 
 USERNAME = os.environ.get("GITHUB_USERNAME", "MR-Naveen-S")
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "assets" / "cosmic-skyline.svg"
+
+# 5x7 pixel font for "HELLO" (5 cols each, 2-col gap => 33 cols wide, centered at col=10)
+HELLO_FONT: dict[str, list[str]] = {
+    "H": [
+        "10001",
+        "10001",
+        "10001",
+        "11111",
+        "10001",
+        "10001",
+        "10001",
+    ],
+    "E": [
+        "11111",
+        "10000",
+        "10000",
+        "11110",
+        "10000",
+        "10000",
+        "11111",
+    ],
+    "L": [
+        "10000",
+        "10000",
+        "10000",
+        "10000",
+        "10000",
+        "10000",
+        "11111",
+    ],
+    "O": [
+        "01110",
+        "10001",
+        "10001",
+        "10001",
+        "10001",
+        "10001",
+        "01110",
+    ],
+}
+
+
+def build_hello_cells(start_col: int = 10) -> set[tuple[int, int]]:
+    """Return (col, row) coordinates that spell HELLO on the 53x7 grid."""
+    cells: set[tuple[int, int]] = set()
+    col_offset = start_col
+    for ch in "HELLO":
+        bitmap = HELLO_FONT[ch]
+        for r, line in enumerate(bitmap):
+            for c, bit in enumerate(line):
+                if bit == "1":
+                    cells.add((col_offset + c, r))
+        col_offset += 7  # 5 cols + 2 col spacing
+    return cells
 
 
 @dataclass(frozen=True)
@@ -97,7 +157,6 @@ def fetch_via_public_page(username: str) -> tuple[int, list[ContributionDay]]:
     total_match = re.search(r"([\d,]+)\s+contributions?\s+in the last year", html)
     total = int(total_match.group(1).replace(",", "")) if total_match else 0
 
-    # Map tooltip text ("N contribution(s) on ...") by element id
     tooltip_counts: dict[str, int] = {}
     for elem_id, tip_text in re.findall(
         r'<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]+)</tool-tip>', html
@@ -153,9 +212,9 @@ def skyscraper_height(count: int, max_count: int) -> float:
     if count <= 0:
         return 0.0
     max_h = 122.0
-    min_h = 14.0
+    min_h = 16.0
     if max_count <= 1:
-        return 42.0
+        return 44.0
     if max_count <= 12:
         return min_h + (count / max_count) * (max_h - min_h)
     linear_part = count / max_count
@@ -174,16 +233,29 @@ def tier_palette(level: int, count: int) -> tuple[str, str, str, str]:
     return ("#38bdf8", "#0284c7", "#0c4a6e", "#bae6fd")
 
 
-def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -> str:
-    """Render the full cosmic 3D skyscraper skyline SVG."""
-    active_days, max_count, max_date, longest_streak = compute_stats(days)
+def github_tile_color(level: int, count: int) -> str:
+    """Original GitHub dark-mode contribution green palette."""
+    if count <= 0:
+        return "#161b22"
+    if level >= 4 or count >= 8:
+        return "#39d353"
+    if level == 3 or count >= 5:
+        return "#26a641"
+    if level == 2 or count >= 3:
+        return "#006d32"
+    return "#0e4429"
 
-    # Isometric projection parameters tuned for 1200x560 canvas
+
+def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -> str:
+    """Render the animated HELLO -> GitHub -> 3D Cosmic Skyscraper SVG."""
+    active_days, max_count, max_date, longest_streak = compute_stats(days)
+    hello_cells = build_hello_cells(start_col=10)
+
     origin_x = 268.0
     origin_y = 196.0
     dx = 14.2
     dy = 5.4
-    pad_scale = 0.80  # leave subtle cosmic street gaps between buildings
+    pad_scale = 0.80
 
     def iso_point(col: float, row: float, z: float = 0.0) -> tuple[float, float]:
         x = origin_x + (col - row) * dx
@@ -193,7 +265,6 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
     def fmt_pts(pts: list[tuple[float, float]]) -> str:
         return " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
 
-    # Starfield deterministic pseudo-random positions
     stars_svg: list[str] = []
     for i in range(65):
         sx = (i * 197 + 43) % 1180 + 10
@@ -202,7 +273,6 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
         cls = ("twinkle-a", "twinkle-b", "twinkle-c")[i % 3]
         stars_svg.append(f'<circle class="{cls}" cx="{sx}" cy="{sy}" r="{sr:.2f}"/>')
 
-    # Month labels along the back-left edge (row = -0.8)
     month_labels_svg: list[str] = []
     seen_months: set[tuple[int, int]] = set()
     for d in sorted(days, key=lambda item: item.date):
@@ -219,90 +289,122 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
                 f'font-weight="600" fill="#94a3b8">{parsed.strftime("%b")}</text>'
             )
 
-    # Painter's algorithm: back-to-front by (col + row, col)
+    base_pads_svg: list[str] = []
+    hello_svg: list[str] = []
+    github_tiles_svg: list[str] = []
     buildings_svg: list[str] = []
+
     for d in sorted(days, key=lambda item: (item.col + item.row, item.col)):
         c0 = d.col + (1.0 - pad_scale) / 2.0
         r0 = d.row + (1.0 - pad_scale) / 2.0
         c1 = c0 + pad_scale
         r1 = r0 + pad_scale
 
-        if d.count <= 0:
-            top_pts = [
-                iso_point(c0, r0, 0),
-                iso_point(c1, r0, 0),
-                iso_point(c1, r1, 0),
-                iso_point(c0, r1, 0),
-            ]
-            buildings_svg.append(
-                f'<polygon points="{fmt_pts(top_pts)}" fill="#0d142b" '
-                f'fill-opacity="0.82" stroke="#1e293b" stroke-width="0.6"/>'
-            )
-            continue
-
-        h = skyscraper_height(d.count, max_count)
-        top_c, left_c, right_c, win_c = tier_palette(d.level, d.count)
-
-        # Base and roof corners
-        # Left face: (c0, r1) -> (c1, r1)
-        # Right face: (c1, r0) -> (c1, r1)
-        p_top = [
-            iso_point(c0, r0, h),
-            iso_point(c1, r0, h),
-            iso_point(c1, r1, h),
-            iso_point(c0, r1, h),
-        ]
-        p_left = [
-            iso_point(c0, r1, h),
-            iso_point(c1, r1, h),
+        flat_pts = [
+            iso_point(c0, r0, 0),
+            iso_point(c1, r0, 0),
             iso_point(c1, r1, 0),
             iso_point(c0, r1, 0),
         ]
-        p_right = [
-            iso_point(c1, r1, h),
-            iso_point(c1, r0, h),
-            iso_point(c1, r0, 0),
-            iso_point(c1, r1, 0),
-        ]
 
-        buildings_svg.append(
-            f'<g><title>{d.date}: {d.count} contribution{"s" if d.count != 1 else ""}</title>'
-            f'<polygon points="{fmt_pts(p_left)}" fill="{left_c}" stroke="#070b1e" stroke-width="0.45"/>'
-            f'<polygon points="{fmt_pts(p_right)}" fill="{right_c}" stroke="#070b1e" stroke-width="0.45"/>'
-            f'<polygon points="{fmt_pts(p_top)}" fill="{top_c}" stroke="#f8fafc" stroke-opacity="0.35" stroke-width="0.45"/>'
+        # Layer 1: Dark cosmic base pad
+        base_pads_svg.append(
+            f'<polygon points="{fmt_pts(flat_pts)}" fill="#0d142b" '
+            f'fill-opacity="0.86" stroke="#1e293b" stroke-width="0.6"/>'
         )
 
-        # Illuminated skyscraper windows on taller towers
-        if h >= 24.0:
-            floors = max(2, int((h - 8.0) // 11.0))
-            for fl in range(1, floors):
-                z_w = fl * 11.0
-                if z_w >= h - 4.0:
-                    break
-                lx1, ly1 = iso_point(c0 + 0.18, r1, z_w)
-                lx2, ly2 = iso_point(c1 - 0.18, r1, z_w)
-                rx1, ry1 = iso_point(c1, r1 - 0.18, z_w)
-                rx2, ry2 = iso_point(c1, r0 + 0.18, z_w)
-                buildings_svg.append(
-                    f'<line x1="{lx1:.1f}" y1="{ly1:.1f}" x2="{lx2:.1f}" y2="{ly2:.1f}" '
-                    f'stroke="{win_c}" stroke-opacity="0.72" stroke-width="1.3" stroke-dasharray="2.2 2.4"/>'
-                    f'<line x1="{rx1:.1f}" y1="{ry1:.1f}" x2="{rx2:.1f}" y2="{ry2:.1f}" '
-                    f'stroke="{win_c}" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="2.0 2.5"/>'
-                )
-
-        # Spire & pulsing cosmic beacon for high-contribution skyscrapers
-        if d.level >= 3 or d.count >= 5:
-            cx, cy_base = iso_point((c0 + c1) / 2.0, (r0 + r1) / 2.0, h)
-            spire_h = 10.0 if d.level >= 4 or d.count >= 8 else 6.5
-            beacon_color = "#fde047" if (d.level >= 4 or d.count >= 8) else "#22d3ee"
-            buildings_svg.append(
-                f'<line x1="{cx:.1f}" y1="{cy_base:.1f}" x2="{cx:.1f}" y2="{cy_base - spire_h:.1f}" '
-                f'stroke="#e2e8f0" stroke-width="1.0"/>'
-                f'<circle class="beacon" cx="{cx:.1f}" cy="{cy_base - spire_h:.1f}" r="2.1" '
-                f'fill="{beacon_color}" filter="url(#glow)"/>'
+        # Layer 2: HELLO pixel cells (slightly raised glowing blocks)
+        if (d.col, d.row) in hello_cells:
+            hz = 12.0
+            hp_top = [
+                iso_point(c0, r0, hz),
+                iso_point(c1, r0, hz),
+                iso_point(c1, r1, hz),
+                iso_point(c0, r1, hz),
+            ]
+            hp_left = [
+                iso_point(c0, r1, hz),
+                iso_point(c1, r1, hz),
+                iso_point(c1, r1, 0),
+                iso_point(c0, r1, 0),
+            ]
+            hp_right = [
+                iso_point(c1, r1, hz),
+                iso_point(c1, r0, hz),
+                iso_point(c1, r0, 0),
+                iso_point(c1, r1, 0),
+            ]
+            hello_color = "#38bdf8" if d.col < 24 else ("#a855f7" if d.col < 38 else "#22d3ee")
+            hello_left = "#0284c7" if d.col < 24 else ("#7e22ce" if d.col < 38 else "#0891b2")
+            hello_right = "#0c4a6e" if d.col < 24 else ("#3b0764" if d.col < 38 else "#164e63")
+            hello_svg.append(
+                f'<polygon points="{fmt_pts(hp_left)}" fill="{hello_left}"/>'
+                f'<polygon points="{fmt_pts(hp_right)}" fill="{hello_right}"/>'
+                f'<polygon points="{fmt_pts(hp_top)}" fill="{hello_color}" stroke="#e0f2fe" stroke-opacity="0.5" stroke-width="0.4"/>'
             )
 
-        buildings_svg.append("</g>")
+        # Layer 3: Original flat GitHub contribution tiles
+        if d.count > 0:
+            gh_color = github_tile_color(d.level, d.count)
+            github_tiles_svg.append(
+                f'<polygon points="{fmt_pts(flat_pts)}" fill="{gh_color}" '
+                f'stroke="#0b0f29" stroke-width="0.5"/>'
+            )
+
+            # Layer 4: 3D Cosmic Skyscraper anchored at its front-bottom corner (bx, by)
+            bx, by = iso_point(c1, r1, 0)
+
+            def rel(col: float, row: float, z: float) -> tuple[float, float]:
+                px, py = iso_point(col, row, z)
+                return px - bx, py - by
+
+            h = skyscraper_height(d.count, max_count)
+            top_c, left_c, right_c, win_c = tier_palette(d.level, d.count)
+
+            p_top = [rel(c0, r0, h), rel(c1, r0, h), rel(c1, r1, h), rel(c0, r1, h)]
+            p_left = [rel(c0, r1, h), rel(c1, r1, h), rel(c1, r1, 0), rel(c0, r1, 0)]
+            p_right = [rel(c1, r1, h), rel(c1, r0, h), rel(c1, r0, 0), rel(c1, r1, 0)]
+
+            delay_ms = d.col * 12
+            parts = [
+                f'<g transform="translate({bx:.1f},{by:.1f})">',
+                f'<g class="elevate" style="animation-delay:{delay_ms}ms">',
+                f'<title>{d.date}: {d.count} contribution{"s" if d.count != 1 else ""}</title>',
+                f'<polygon points="{fmt_pts(p_left)}" fill="{left_c}" stroke="#070b1e" stroke-width="0.45"/>',
+                f'<polygon points="{fmt_pts(p_right)}" fill="{right_c}" stroke="#070b1e" stroke-width="0.45"/>',
+                f'<polygon points="{fmt_pts(p_top)}" fill="{top_c}" stroke="#f8fafc" stroke-opacity="0.35" stroke-width="0.45"/>',
+            ]
+
+            if h >= 24.0:
+                floors = max(2, int((h - 8.0) // 11.0))
+                for fl in range(1, floors):
+                    z_w = fl * 11.0
+                    if z_w >= h - 4.0:
+                        break
+                    lx1, ly1 = rel(c0 + 0.18, r1, z_w)
+                    lx2, ly2 = rel(c1 - 0.18, r1, z_w)
+                    rx1, ry1 = rel(c1, r1 - 0.18, z_w)
+                    rx2, ry2 = rel(c1, r0 + 0.18, z_w)
+                    parts.append(
+                        f'<line x1="{lx1:.1f}" y1="{ly1:.1f}" x2="{lx2:.1f}" y2="{ly2:.1f}" '
+                        f'stroke="{win_c}" stroke-opacity="0.72" stroke-width="1.3" stroke-dasharray="2.2 2.4"/>'
+                        f'<line x1="{rx1:.1f}" y1="{ry1:.1f}" x2="{rx2:.1f}" y2="{ry2:.1f}" '
+                        f'stroke="{win_c}" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="2.0 2.5"/>'
+                    )
+
+            if d.level >= 3 or d.count >= 5:
+                cx, cy_base = rel((c0 + c1) / 2.0, (r0 + r1) / 2.0, h)
+                spire_h = 10.0 if d.level >= 4 or d.count >= 8 else 6.5
+                beacon_color = "#fde047" if (d.level >= 4 or d.count >= 8) else "#22d3ee"
+                parts.append(
+                    f'<line x1="{cx:.1f}" y1="{cy_base:.1f}" x2="{cx:.1f}" y2="{cy_base - spire_h:.1f}" '
+                    f'stroke="#e2e8f0" stroke-width="1.0"/>'
+                    f'<circle class="beacon" cx="{cx:.1f}" cy="{cy_base - spire_h:.1f}" r="2.1" '
+                    f'fill="{beacon_color}" filter="url(#glow)"/>'
+                )
+
+            parts.append("</g></g>")
+            buildings_svg.append("".join(parts))
 
     # Legend mini-skyscrapers (bottom-right)
     legend_tiers = [
@@ -371,6 +473,40 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
     .twinkle-b {{ animation: twinkle 5.2s ease-in-out infinite 1.4s; }}
     .twinkle-c {{ animation: twinkle 4.4s ease-in-out infinite 2.6s; }}
     .beacon {{ animation: pulseBeacon 2.4s ease-in-out infinite; }}
+
+    /* Stage 1 (0% -> 24%): HELLO blocks visible, then collapse */
+    .hello-layer {{
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: helloSeq 14s ease-in-out infinite;
+    }}
+    /* Stage 2 (24% -> 46%): Original GitHub contribution tiles */
+    .github-layer {{
+      animation: githubSeq 14s ease-in-out infinite;
+    }}
+    /* Stage 3 (42% -> 94%): 3D Skyscrapers elevate from the ground */
+    .elevate {{
+      transform-origin: 0px 0px;
+      animation: elevateSeq 14s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }}
+
+    @keyframes helloSeq {{
+      0%, 19% {{ opacity: 1; transform: scaleY(1); }}
+      26%, 96% {{ opacity: 0; transform: scaleY(0.05); }}
+      100% {{ opacity: 1; transform: scaleY(1); }}
+    }}
+    @keyframes githubSeq {{
+      0%, 20% {{ opacity: 0; }}
+      27%, 45% {{ opacity: 1; }}
+      52%, 95% {{ opacity: 0.25; }}
+      99%, 100% {{ opacity: 0; }}
+    }}
+    @keyframes elevateSeq {{
+      0%, 40% {{ transform: scaleY(0); opacity: 0; }}
+      43% {{ opacity: 1; }}
+      56%, 89% {{ transform: scaleY(1); opacity: 1; }}
+      96%, 100% {{ transform: scaleY(0); opacity: 0; }}
+    }}
     @keyframes twinkle {{
       0%, 100% {{ opacity: 0.25; }}
       50% {{ opacity: 0.95; }}
@@ -414,11 +550,20 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
     <!-- Month Labels -->
     {''.join(month_labels_svg)}
 
-    <!-- 3D Isometric Cosmic Skyscrapers -->
-    {''.join(buildings_svg)}
+    <!-- Layer 1: Base Cosmic Grid -->
+    <g>{''.join(base_pads_svg)}</g>
+
+    <!-- Layer 2: HELLO Contribution Intro -->
+    <g class="hello-layer">{''.join(hello_svg)}</g>
+
+    <!-- Layer 3: Original GitHub Contributions (Flat Grid) -->
+    <g class="github-layer">{''.join(github_tiles_svg)}</g>
+
+    <!-- Layer 4: 3D Isometric Cosmic Skyscrapers -->
+    <g>{''.join(buildings_svg)}</g>
 
     <!-- Bottom Caption & Height Legend -->
-    <text x="36" y="538" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#94a3b8">Skyscraper height &amp; tier scale with daily GitHub contributions  •  Peak: {max_date} ({max_count})</text>
+    <text x="36" y="538" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#94a3b8">HELLO  →  GitHub Contributions  →  3D Skyscrapers (height scales with daily commits)  •  Peak: {max_date} ({max_count})</text>
     {''.join(legend_svg)}
 
     <rect x="1" y="1" width="1198" height="558" rx="17" fill="none" stroke="#4f46e5" stroke-opacity="0.4" stroke-width="1.5"/>
