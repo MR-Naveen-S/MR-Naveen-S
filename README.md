@@ -8,8 +8,8 @@
   <a href="https://www.linkedin.com/in/naveen-s-a5bb17328">
     <img src="https://img.shields.io/badge/LinkedIn-Naveen_S-38bdf8?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=0b0f29" alt="LinkedIn" />
   </a>
-  <a href="mailto:navens.officials@gmail.com">
-    <img src="https://img.shields.io/badge/Email-navens.officials%40gmail.com-a855f7?style=for-the-badge&logo=gmail&logoColor=white&labelColor=0b0f29" alt="Email" />
+  <a href="mailto:nn9819687@gmail.com">
+    <img src="https://img.shields.io/badge/Email-nn9819687%40gmail.com-a855f7?style=for-the-badge&logo=gmail&logoColor=white&labelColor=0b0f29" alt="Email" />
   </a>
   <a href="https://github.com/MR-Naveen-S?tab=repositories">
     <img src="https://img.shields.io/badge/Repositories-13-22d3ee?style=for-the-badge&logo=github&logoColor=white&labelColor=0b0f29" alt="Repositories" />
