@@ -375,6 +375,7 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
 
     cells_svg: list[str] = []
     bullets_svg: list[str] = []
+    bursts_svg: list[str] = []
     extra_css: list[str] = []
 
     for d in days:
@@ -392,26 +393,52 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
         t0, t1 = cell_timings[(d.col, d.row)]
         color = github_green(d.level, d.count)
         cid = f"c_{d.col}_{d.row}"
+        cx = x + cell_w / 2.0
+        target_y = y + cell_h / 2.0
 
+        # Active green block: crushes inward (squash + shatter) when the final bullet hits
         cells_svg.append(
-            f'<rect class="{cid}" x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="2.5" '
+            f'<g transform="translate({cx:.1f},{target_y:.1f})">'
+            f'<rect class="{cid}" x="{-cell_w / 2:.1f}" y="{-cell_h / 2:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="2.5" '
             f'fill="{color}">'
-            f'<title>{d.date}: {d.count} contribution{"s" if d.count != 1 else ""}</title></rect>'
+            f'<title>{d.date}: {d.count} contribution{"s" if d.count != 1 else ""}</title></rect></g>'
         )
 
-        hit_pct = t1 - 0.10
+        hit_pct = max(t0 + 0.05, t1 - 0.12)
+        crush_end = min(95.5, t1 + 0.35)
         extra_css.append(
-            f".{cid} {{ animation: kf_{cid} {loop_sec:.1f}s linear infinite; }}\n"
+            f".{cid} {{ transform-origin: 0px 0px; animation: kf_{cid} {loop_sec:.1f}s linear infinite; }}\n"
             f"@keyframes kf_{cid} {{\n"
-            f"  0%, {max(0.0, t0):.2f}% {{ opacity: 1; fill: {color}; }}\n"
-            f"  {max(0.0, hit_pct - 0.15):.2f}% {{ opacity: 1; fill: #ffffff; }}\n"
-            f"  {t1:.2f}%, 96% {{ opacity: 0; }}\n"
-            f"  99%, 100% {{ opacity: 1; fill: {color}; }}\n"
+            f"  0%, {max(0.0, t0):.2f}% {{ opacity: 1; fill: {color}; transform: scale(1, 1); }}\n"
+            f"  {max(0.0, hit_pct - 0.12):.2f}% {{ opacity: 1; fill: #a7f3d0; transform: scale(1.18, 0.55); }}\n"
+            f"  {t1:.2f}% {{ opacity: 0.85; fill: #ffffff; transform: scale(1.35, 0.18); }}\n"
+            f"  {crush_end:.2f}%, 96% {{ opacity: 0; transform: scale(0.1, 0.1); }}\n"
+            f"  99%, 100% {{ opacity: 1; fill: {color}; transform: scale(1, 1); }}\n"
             f"}}"
         )
 
-        cx = x + cell_w / 2.0
-        target_y = y + cell_h / 2.0
+        # Crushing debris shards + shockwave ring bursting outward from (cx, target_y)
+        bid_fx = f"fx_{d.col}_{d.row}"
+        fx_end = min(96.0, t1 + 1.8)
+        bursts_svg.append(
+            f'<g transform="translate({cx:.1f},{target_y:.1f})">'
+            f'<g class="{bid_fx}">'
+            f'<circle cx="0" cy="0" r="9" fill="none" stroke="#39d353" stroke-width="1.3"/>'
+            f'<rect x="-8" y="-8" width="3.5" height="3.5" rx="0.5" fill="{color}"/>'
+            f'<rect x="4.5" y="-8" width="3.5" height="3.5" rx="0.5" fill="#39d353"/>'
+            f'<rect x="-8" y="4.5" width="3.5" height="3.5" rx="0.5" fill="#a7f3d0"/>'
+            f'<rect x="4.5" y="4.5" width="3.5" height="3.5" rx="0.5" fill="{color}"/>'
+            f'</g></g>'
+        )
+        extra_css.append(
+            f".{bid_fx} {{ transform-origin: 0px 0px; animation: kf_{bid_fx} {loop_sec:.1f}s ease-out infinite; opacity: 0; }}\n"
+            f"@keyframes kf_{bid_fx} {{\n"
+            f"  0%, {max(0.0, hit_pct - 0.05):.2f}% {{ opacity: 0; transform: scale(0.2) rotate(0deg); }}\n"
+            f"  {t1:.2f}% {{ opacity: 1; transform: scale(0.7) rotate(12deg); }}\n"
+            f"  {fx_end:.2f}%, 100% {{ opacity: 0; transform: scale(1.85) rotate(38deg); }}\n"
+            f"}}"
+        )
+
         bullet_span = max(0.25, (t1 - t0) * 0.85)
         n_bullets = d.count
         for b_idx in range(n_bullets):
@@ -425,8 +452,8 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
             extra_css.append(
                 f".{bid} {{ animation: kf_{bid} {loop_sec:.1f}s linear infinite; opacity: 0; }}\n"
                 f"@keyframes kf_{bid} {{\n"
-                f"  0%, {max(0.0, bt0 - 0.05):.2f}% {{ opacity: 0; transform: translateY({ship_y - 14:.1f}px); }}\n"
-                f"  {bt0:.2f}% {{ opacity: 1; transform: translateY({ship_y - 14:.1f}px); }}\n"
+                f"  0%, {max(0.0, bt0 - 0.05):.2f}% {{ opacity: 0; transform: translateY({ship_y - 16:.1f}px); }}\n"
+                f"  {bt0:.2f}% {{ opacity: 1; transform: translateY({ship_y - 16:.1f}px); }}\n"
                 f"  {bt1:.2f}% {{ opacity: 1; transform: translateY({target_y:.1f}px); }}\n"
                 f"  {min(99.9, bt1 + 0.15):.2f}%, 100% {{ opacity: 0; transform: translateY({target_y:.1f}px); }}\n"
                 f"}}"
@@ -456,6 +483,13 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
     .ship {{
       animation: shipMove {loop_sec:.1f}s linear infinite;
     }}
+    .thruster {{
+      animation: thrust 0.22s ease-in-out infinite alternate;
+    }}
+    @keyframes thrust {{
+      0% {{ opacity: 0.75; transform: scaleY(0.85); }}
+      100% {{ opacity: 1; transform: scaleY(1.2); }}
+    }}
     @keyframes shipMove {{
 {ship_kf_css}
     }}
@@ -474,13 +508,30 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
     <text x="966" y="200" font-family="'Cascadia Code', 'Consolas', monospace" font-size="10.5" fill="#8b949e">More</text>
 
     <g filter="url(#greenGlow)">{''.join(bullets_svg)}</g>
+    <g filter="url(#greenGlow)">{''.join(bursts_svg)}</g>
 
-    <g class="ship" filter="url(#greenGlow)">
-      <polygon points="-4,11 4,11 0,20" fill="#39d353"/>
-      <polygon points="0,-14 -14,9 -5,7 -3.5,11 3.5,11 5,7 14,9" fill="#e6edf3" stroke="#39d353" stroke-width="1"/>
-      <rect x="-10" y="-2" width="2.2" height="7" fill="#26a641"/>
-      <rect x="7.8" y="-2" width="2.2" height="7" fill="#26a641"/>
-      <polygon points="0,-9 -3,2 3,2" fill="#39d353"/>
+    <!-- Twin-engine delta-wing arcade starfighter -->
+    <g class="ship">
+      <!-- Twin plasma thrusters -->
+      <g class="thruster" style="transform-origin:0px 10px;">
+        <polygon points="-7,10 -3.5,10 -5.2,19" fill="#39d353"/>
+        <polygon points="3.5,10 7,10 5.2,19" fill="#39d353"/>
+      </g>
+      <!-- Swept outer delta wings -->
+      <polygon points="0,-16 -17,8 -13,11 -6,7 6,7 13,11 17,8" fill="#8b949e" stroke="#30363d" stroke-width="0.7"/>
+      <!-- Inner armored fuselage -->
+      <polygon points="0,-18 -6,4 -4,11 4,11 6,4" fill="#e6edf3" stroke="#39d353" stroke-width="0.8"/>
+      <!-- Wingtip laser cannons -->
+      <rect x="-13.5" y="-1" width="2.2" height="9" rx="0.8" fill="#39d353"/>
+      <rect x="11.3" y="-1" width="2.2" height="9" rx="0.8" fill="#39d353"/>
+      <!-- Neon wing trim -->
+      <line x1="-11" y1="6" x2="-5" y2="-4" stroke="#39d353" stroke-width="1.2"/>
+      <line x1="11" y1="6" x2="5" y2="-4" stroke="#39d353" stroke-width="1.2"/>
+      <!-- Emerald cockpit canopy -->
+      <polygon points="0,-10 -2.6,1 2.6,1" fill="#26a641" stroke="#a7f3d0" stroke-width="0.6"/>
+      <!-- Engine nacelles -->
+      <rect x="-7" y="6" width="3.5" height="5" rx="0.8" fill="#21262d" stroke="#39d353" stroke-width="0.5"/>
+      <rect x="3.5" y="6" width="3.5" height="5" rx="0.8" fill="#21262d" stroke="#39d353" stroke-width="0.5"/>
     </g>
 
     <rect x="0.5" y="0.5" width="1015" height="245" rx="9.5" fill="none" stroke="#30363d" stroke-width="1"/>
