@@ -178,7 +178,7 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
 
     ascii_svg: list[str] = []
     start_x = 34
-    start_y = 76
+    start_y = 40
     char_w = 8.4
     line_h = 14.5
     for r, row_chars in enumerate(ascii_grid):
@@ -217,11 +217,11 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
     ]
 
     spec_lines: list[str] = [
-        f'<text x="455" y="76" font-family="\'Cascadia Code\', \'Consolas\', monospace" font-size="14" font-weight="700" fill="#39d353">naveen<tspan fill="#e6edf3">@</tspan>kpriet</text>',
-        '<text x="455" y="94" font-family="\'Cascadia Code\', \'Consolas\', monospace" font-size="12" fill="#30363d">------------------------------------------------------------</text>',
+        f'<text x="455" y="40" font-family="\'Cascadia Code\', \'Consolas\', monospace" font-size="14" font-weight="700" fill="#39d353">naveen<tspan fill="#e6edf3">@</tspan>kpriet</text>',
+        '<text x="455" y="58" font-family="\'Cascadia Code\', \'Consolas\', monospace" font-size="12" fill="#30363d">------------------------------------------------------------</text>',
     ]
     for idx, (k, v) in enumerate(specs):
-        sy = 116 + idx * 23
+        sy = 80 + idx * 23
         dots = "." * max(2, 13 - len(html_mod.unescape(k)))
         spec_lines.append(
             f'<text x="455" y="{sy}" font-family="\'Cascadia Code\', \'Consolas\', monospace" font-size="13">'
@@ -232,25 +232,18 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
 
     swatches = ["#0d1117", "#0e4429", "#006d32", "#26a641", "#39d353", "#58a6ff", "#e6edf3"]
     swatch_svg = "".join(
-        f'<rect x="{455 + i * 28}" y="400" width="24" height="14" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.6"/>'
+        f'<rect x="{455 + i * 28}" y="364" width="24" height="14" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.6"/>'
         for i, c in enumerate(swatches)
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" width="1100" height="440" role="img" aria-label="Naveen S Terminal Profile">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 404" width="1100" height="404" role="img" aria-label="Naveen S Terminal Profile">
   <defs>
     <clipPath id="termClip">
-      <rect x="0" y="0" width="1100" height="440" rx="12"/>
+      <rect x="0" y="0" width="1100" height="404" rx="12"/>
     </clipPath>
   </defs>
   <g clip-path="url(#termClip)">
-    <rect width="1100" height="440" fill="#0d1117"/>
-    <!-- Terminal Header -->
-    <rect width="1100" height="36" fill="#161b22"/>
-    <line x1="0" y1="36" x2="1100" y2="36" stroke="#30363d" stroke-width="1"/>
-    <circle cx="20" cy="18" r="6" fill="#ff5f56"/>
-    <circle cx="40" cy="18" r="6" fill="#ffbd2e"/>
-    <circle cx="60" cy="18" r="6" fill="#27c93f"/>
-    <text x="550" y="22" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12.5" fill="#8b949e">naveen@kpriet: ~/github-profile — neofetch</text>
+    <rect width="1100" height="404" fill="#0d1117"/>
 
     <!-- ASCII Avatar (Left) -->
     <g>{''.join(ascii_svg)}</g>
@@ -259,7 +252,7 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
     <g>{''.join(spec_lines)}</g>
     {swatch_svg}
 
-    <rect x="0.5" y="0.5" width="1099" height="439" rx="11.5" fill="none" stroke="#30363d" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="1099" height="403" rx="11.5" fill="none" stroke="#30363d" stroke-width="1"/>
   </g>
 </svg>
 """
