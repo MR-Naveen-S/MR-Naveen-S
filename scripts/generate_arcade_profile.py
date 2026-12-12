@@ -213,6 +213,7 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
         ("Certs", "NPTEL Industry 4.0 (Elite) · CCNA Mod 1"),
         ("Email", "nn9819687@gmail.com"),
         ("LinkedIn", "linkedin.com/in/naveen-s-a5bb17328"),
+        ("CodeChef", "codechef.com/users/kpr24cs131"),
         ("GitHub", f"13 Repos · {total} Contribs · Peak {best_day.count}/day ({active_days}d)"),
     ]
 
@@ -232,18 +233,18 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
 
     swatches = ["#0d1117", "#0e4429", "#006d32", "#26a641", "#39d353", "#58a6ff", "#e6edf3"]
     swatch_svg = "".join(
-        f'<rect x="{455 + i * 28}" y="364" width="24" height="14" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.6"/>'
+        f'<rect x="{455 + i * 28}" y="388" width="24" height="14" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.6"/>'
         for i, c in enumerate(swatches)
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 404" width="1100" height="404" role="img" aria-label="Naveen S Terminal Profile">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 426" width="1100" height="426" role="img" aria-label="Naveen S Terminal Profile">
   <defs>
     <clipPath id="termClip">
-      <rect x="0" y="0" width="1100" height="404" rx="12"/>
+      <rect x="0" y="0" width="1100" height="426" rx="12"/>
     </clipPath>
   </defs>
   <g clip-path="url(#termClip)">
-    <rect width="1100" height="404" fill="#0d1117"/>
+    <rect width="1100" height="426" fill="#0d1117"/>
 
     <!-- ASCII Avatar (Left) -->
     <g>{''.join(ascii_svg)}</g>
@@ -252,7 +253,7 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
     <g>{''.join(spec_lines)}</g>
     {swatch_svg}
 
-    <rect x="0.5" y="0.5" width="1099" height="403" rx="11.5" fill="none" stroke="#30363d" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="1099" height="425" rx="11.5" fill="none" stroke="#30363d" stroke-width="1"/>
   </g>
 </svg>
 """

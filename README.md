@@ -14,6 +14,9 @@
   <a href="https://github.com/MR-Naveen-S?tab=repositories">
     <img src="https://img.shields.io/badge/Repos-13-006d32?style=for-the-badge&logo=github&logoColor=white&labelColor=161b22" alt="Repositories" />
   </a>
+  <a href="https://www.codechef.com/users/kpr24cs131">
+    <img src="https://img.shields.io/badge/CodeChef-kpr24cs131-39d353?style=for-the-badge&logo=codechef&logoColor=0d1117&labelColor=161b22" alt="CodeChef" />
+  </a>
 
 </div>
 
