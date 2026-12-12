@@ -417,27 +417,44 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
             f"}}"
         )
 
-        # Crushing debris shards + shockwave ring bursting outward from (cx, target_y)
-        bid_fx = f"fx_{d.col}_{d.row}"
-        fx_end = min(96.0, t1 + 1.8)
-        bursts_svg.append(
-            f'<g transform="translate({cx:.1f},{target_y:.1f})">'
-            f'<g class="{bid_fx}">'
-            f'<circle cx="0" cy="0" r="9" fill="none" stroke="#39d353" stroke-width="1.3"/>'
-            f'<rect x="-8" y="-8" width="3.5" height="3.5" rx="0.5" fill="{color}"/>'
-            f'<rect x="4.5" y="-8" width="3.5" height="3.5" rx="0.5" fill="#39d353"/>'
-            f'<rect x="-8" y="4.5" width="3.5" height="3.5" rx="0.5" fill="#a7f3d0"/>'
-            f'<rect x="4.5" y="4.5" width="3.5" height="3.5" rx="0.5" fill="{color}"/>'
-            f'</g></g>'
-        )
+        # Crush into 6 independent tumbling pixel pieces flying outward from (cx, target_y)
+        pieces_spec = [
+            (-3.5, -3.5, 4.5, 4.5, -18, -16, -145),
+            (0.5, -3.5, 4.5, 4.0, 19, -15, 135),
+            (-4.0, 0.5, 4.0, 4.5, -24, 6, -95),
+            (0.5, 0.5, 4.5, 4.5, 23, 8, 115),
+            (-2.0, -1.0, 3.5, 3.5, -11, 22, -165),
+            (-1.0, 1.5, 3.5, 3.5, 12, 24, 155),
+        ]
+        fx_end = min(96.5, t1 + 3.2)
+        fx_mid = min(96.0, t1 + 1.1)
+        piece_elems: list[str] = [
+            f'<circle class="ring_{d.col}_{d.row}" cx="0" cy="0" r="8" fill="none" stroke="#39d353" stroke-width="1.4"/>'
+        ]
         extra_css.append(
-            f".{bid_fx} {{ transform-origin: 0px 0px; animation: kf_{bid_fx} {loop_sec:.1f}s ease-out infinite; opacity: 0; }}\n"
-            f"@keyframes kf_{bid_fx} {{\n"
-            f"  0%, {max(0.0, hit_pct - 0.05):.2f}% {{ opacity: 0; transform: scale(0.2) rotate(0deg); }}\n"
-            f"  {t1:.2f}% {{ opacity: 1; transform: scale(0.7) rotate(12deg); }}\n"
-            f"  {fx_end:.2f}%, 100% {{ opacity: 0; transform: scale(1.85) rotate(38deg); }}\n"
+            f".ring_{d.col}_{d.row} {{ transform-origin: 0px 0px; animation: kf_ring_{d.col}_{d.row} {loop_sec:.1f}s ease-out infinite; opacity: 0; }}\n"
+            f"@keyframes kf_ring_{d.col}_{d.row} {{\n"
+            f"  0%, {max(0.0, hit_pct - 0.05):.2f}% {{ opacity: 0; transform: scale(0.3); }}\n"
+            f"  {t1:.2f}% {{ opacity: 0.9; transform: scale(0.9); }}\n"
+            f"  {fx_mid:.2f}%, 100% {{ opacity: 0; transform: scale(2.1); }}\n"
             f"}}"
         )
+        for p_idx, (px, py, pw, ph, vx, vy, rot) in enumerate(pieces_spec):
+            pid = f"p_{d.col}_{d.row}_{p_idx}"
+            pcol = "#a7f3d0" if p_idx in (1, 4) else color
+            piece_elems.append(
+                f'<rect class="{pid}" x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="0.6" fill="{pcol}"/>'
+            )
+            extra_css.append(
+                f".{pid} {{ transform-origin: 0px 0px; animation: kf_{pid} {loop_sec:.1f}s cubic-bezier(0.16, 1, 0.3, 1) infinite; opacity: 0; }}\n"
+                f"@keyframes kf_{pid} {{\n"
+                f"  0%, {max(0.0, hit_pct - 0.02):.2f}% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
+                f"  {t1:.2f}% {{ opacity: 1; transform: translate({vx * 0.35:.1f}px, {vy * 0.35:.1f}px) rotate({rot * 0.35:.0f}deg) scale(1); }}\n"
+                f"  {fx_mid:.2f}% {{ opacity: 0.9; transform: translate({vx * 0.78:.1f}px, {vy * 0.78:.1f}px) rotate({rot * 0.75:.0f}deg) scale(0.85); }}\n"
+                f"  {fx_end:.2f}%, 100% {{ opacity: 0; transform: translate({vx:.1f}px, {vy + 6:.1f}px) rotate({rot:.0f}deg) scale(0.25); }}\n"
+                f"}}"
+            )
+        bursts_svg.append(f'<g transform="translate({cx:.1f},{target_y:.1f})">{"".join(piece_elems)}</g>')
 
         bullet_span = max(0.25, (t1 - t0) * 0.85)
         n_bullets = d.count
