@@ -417,41 +417,40 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
             f"}}"
         )
 
-        # Crush into 6 independent tumbling pixel pieces flying outward from (cx, target_y)
-        pieces_spec = [
-            (-3.5, -3.5, 4.5, 4.5, -18, -16, -145),
-            (0.5, -3.5, 4.5, 4.0, 19, -15, 135),
-            (-4.0, 0.5, 4.0, 4.5, -24, 6, -95),
-            (0.5, 0.5, 4.5, 4.5, 23, 8, 115),
-            (-2.0, -1.0, 3.5, 3.5, -11, 22, -165),
-            (-1.0, 1.5, 3.5, 3.5, 12, 24, 155),
+        # Break like a wall into a 3x3 grid of 9 mini-bricks that crack apart and crumble downward
+        bricks_spec = [
+            # (x0, y0, w, h, dx_spread, dy_drop, rot, delay_offset)
+            # Top row
+            (-6.5, -6.5, 4.1, 4.1, -5.5, 22.0, -32, 0.25),
+            (-2.0, -6.5, 4.1, 4.1, 0.5, 24.0, 18, 0.30),
+            (2.5, -6.5, 4.1, 4.1, 5.5, 21.0, 34, 0.25),
+            # Middle row
+            (-6.5, -2.0, 4.1, 4.1, -6.5, 26.0, -24, 0.12),
+            (-2.0, -2.0, 4.1, 4.1, -1.0, 28.0, 14, 0.15),
+            (2.5, -2.0, 4.1, 4.1, 6.5, 25.0, 28, 0.12),
+            # Bottom row (drops first)
+            (-6.5, 2.5, 4.1, 4.1, -4.5, 30.0, -18, 0.0),
+            (-2.0, 2.5, 4.1, 4.1, 1.0, 32.0, 12, 0.02),
+            (2.5, 2.5, 4.1, 4.1, 4.5, 29.0, 22, 0.0),
         ]
-        fx_end = min(96.5, t1 + 3.2)
-        fx_mid = min(96.0, t1 + 1.1)
-        piece_elems: list[str] = [
-            f'<circle class="ring_{d.col}_{d.row}" cx="0" cy="0" r="8" fill="none" stroke="#39d353" stroke-width="1.4"/>'
-        ]
-        extra_css.append(
-            f".ring_{d.col}_{d.row} {{ transform-origin: 0px 0px; animation: kf_ring_{d.col}_{d.row} {loop_sec:.1f}s ease-out infinite; opacity: 0; }}\n"
-            f"@keyframes kf_ring_{d.col}_{d.row} {{\n"
-            f"  0%, {max(0.0, hit_pct - 0.05):.2f}% {{ opacity: 0; transform: scale(0.3); }}\n"
-            f"  {t1:.2f}% {{ opacity: 0.9; transform: scale(0.9); }}\n"
-            f"  {fx_mid:.2f}%, 100% {{ opacity: 0; transform: scale(2.1); }}\n"
-            f"}}"
-        )
-        for p_idx, (px, py, pw, ph, vx, vy, rot) in enumerate(pieces_spec):
+        piece_elems: list[str] = []
+        for p_idx, (px, py, pw, ph, vx, vy, rot, d_off) in enumerate(bricks_spec):
             pid = f"p_{d.col}_{d.row}_{p_idx}"
-            pcol = "#a7f3d0" if p_idx in (1, 4) else color
+            b_start = min(95.0, hit_pct + d_off)
+            b_crack = min(95.5, b_start + 0.28)
+            b_mid = min(96.0, b_start + 1.35)
+            b_end = min(96.8, b_start + 3.0)
+            pcol = "#a7f3d0" if p_idx == 4 else color
             piece_elems.append(
-                f'<rect class="{pid}" x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="0.6" fill="{pcol}"/>'
+                f'<rect class="{pid}" x="{px:.1f}" y="{py:.1f}" width="{pw:.1f}" height="{ph:.1f}" rx="0.5" fill="{pcol}" stroke="#0d1117" stroke-width="0.4"/>'
             )
             extra_css.append(
-                f".{pid} {{ transform-origin: 0px 0px; animation: kf_{pid} {loop_sec:.1f}s cubic-bezier(0.16, 1, 0.3, 1) infinite; opacity: 0; }}\n"
+                f".{pid} {{ transform-origin: 0px 0px; animation: kf_{pid} {loop_sec:.1f}s cubic-bezier(0.32, 0, 0.67, 0.95) infinite; opacity: 0; }}\n"
                 f"@keyframes kf_{pid} {{\n"
-                f"  0%, {max(0.0, hit_pct - 0.02):.2f}% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg) scale(1); }}\n"
-                f"  {t1:.2f}% {{ opacity: 1; transform: translate({vx * 0.35:.1f}px, {vy * 0.35:.1f}px) rotate({rot * 0.35:.0f}deg) scale(1); }}\n"
-                f"  {fx_mid:.2f}% {{ opacity: 0.9; transform: translate({vx * 0.78:.1f}px, {vy * 0.78:.1f}px) rotate({rot * 0.75:.0f}deg) scale(0.85); }}\n"
-                f"  {fx_end:.2f}%, 100% {{ opacity: 0; transform: translate({vx:.1f}px, {vy + 6:.1f}px) rotate({rot:.0f}deg) scale(0.25); }}\n"
+                f"  0%, {max(0.0, b_start - 0.02):.2f}% {{ opacity: 0; transform: translate(0px, 0px) rotate(0deg); }}\n"
+                f"  {b_crack:.2f}% {{ opacity: 1; transform: translate({vx * 0.25:.1f}px, 1.5px) rotate({rot * 0.2:.0f}deg); }}\n"
+                f"  {b_mid:.2f}% {{ opacity: 0.92; transform: translate({vx * 0.65:.1f}px, {vy * 0.45:.1f}px) rotate({rot * 0.6:.0f}deg); }}\n"
+                f"  {b_end:.2f}%, 100% {{ opacity: 0; transform: translate({vx:.1f}px, {vy:.1f}px) rotate({rot:.0f}deg); }}\n"
                 f"}}"
             )
         bursts_svg.append(f'<g transform="translate({cx:.1f},{target_y:.1f})">{"".join(piece_elems)}</g>')
