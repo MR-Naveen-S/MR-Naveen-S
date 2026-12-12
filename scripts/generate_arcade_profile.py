@@ -288,40 +288,66 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
     cell_h = 13.5
     ship_y = 222.0
 
-    # Active cells sorted left-to-right by column, bottom-to-top by row (row 6 -> row 0)
+    # Group active cells by column (left-to-right), firing bottom-to-top within each column
     active_cells = sorted([d for d in days if d.count > 0], key=lambda d: (d.col, -d.row))
+    cols_map: dict[int, list[ContributionDay]] = {}
+    for d in active_cells:
+        cols_map.setdefault(d.col, []).append(d)
+    active_cols = sorted(cols_map.keys())
 
-    loop_sec = 20.0
-    start_pct = 4.0
+    loop_sec = 22.0
+    start_pct = 3.0
     end_pct = 90.0
 
-    weights = [1.2 + min(d.count, 25) * 0.45 for d in active_cells]
-    total_w = sum(weights) if weights else 1.0
+    # Allocate time per column: travel time to column + firing time for each cell in column
+    col_records: list[tuple[int, float, list[tuple[ContributionDay, float]]]] = []
+    prev_col = active_cols[0] if active_cols else 0
+    total_units = 0.0
+    for c in active_cols:
+        travel_u = 0.8 + abs(c - prev_col) * 0.25 if c != prev_col else 0.4
+        cell_units = [(d, 1.0 + min(d.count, 25) * 0.40) for d in cols_map[c]]
+        fire_u = sum(u for _, u in cell_units)
+        col_records.append((c, travel_u, cell_units))
+        total_units += travel_u + fire_u
+        prev_col = c
+
+    total_units = max(total_units, 1.0)
+    scale = (end_pct - start_pct) / total_units
 
     cell_timings: dict[tuple[int, int], tuple[float, float]] = {}
-    ship_keyframes: list[tuple[float, float]] = [(0.0, grid_x0 + cell_w / 2.0)]
+    first_cx = grid_x0 + (active_cols[0] if active_cols else 0) * col_step + cell_w / 2.0
+    ship_keyframes: list[tuple[float, float]] = [(0.0, first_cx)]
 
     cur_pct = start_pct
-    last_col = -1
-    for d, w in zip(active_cells, weights):
-        span = (end_pct - start_pct) * (w / total_w)
-        t0 = cur_pct
-        t1 = cur_pct + span
-        cell_timings[(d.col, d.row)] = (t0, t1)
+    for c, travel_u, cell_units in col_records:
+        cx = grid_x0 + c * col_step + cell_w / 2.0
+        arrive_pct = cur_pct + travel_u * scale
+        ship_keyframes.append((arrive_pct, cx))
+        cur_pct = arrive_pct
 
-        cx = grid_x0 + d.col * col_step + cell_w / 2.0
-        if d.col != last_col:
-            ship_keyframes.append((max(start_pct, t0 - 0.15), cx))
-            last_col = d.col
-        ship_keyframes.append((t1, cx))
-        cur_pct = t1
+        for d, u in cell_units:
+            t0 = cur_pct
+            t1 = cur_pct + u * scale
+            cell_timings[(d.col, d.row)] = (t0, t1)
+            cur_pct = t1
 
-    ship_keyframes.append((96.0, grid_x0 + 52 * col_step + cell_w / 2.0))
-    ship_keyframes.append((100.0, grid_x0 + cell_w / 2.0))
+        # Hold steady at cx until the last bullet in this column finishes
+        if cur_pct > ship_keyframes[-1][0] + 0.02:
+            ship_keyframes.append((cur_pct, cx))
+
+    # Smoothly glide back to the first active column at the end of the wave
+    ship_keyframes.append((97.5, first_cx))
+    ship_keyframes.append((100.0, first_cx))
+
+    # Deduplicate / enforce strictly increasing percentages
+    clean_kf: list[tuple[float, float]] = []
+    for pct, sx in ship_keyframes:
+        if not clean_kf or pct > clean_kf[-1][0] + 0.01:
+            clean_kf.append((pct, sx))
 
     ship_kf_css = "\n".join(
         f"      {pct:.2f}% {{ transform: translate({sx:.1f}px, {ship_y:.1f}px); }}"
-        for pct, sx in ship_keyframes
+        for pct, sx in clean_kf
     )
 
     month_labels_svg: list[str] = []
