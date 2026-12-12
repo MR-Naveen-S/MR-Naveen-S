@@ -279,25 +279,22 @@ def github_green(level: int, count: int) -> str:
 
 
 def render_arcade_contributions_svg(username: str, total: int, days: list[ContributionDay]) -> str:
-    """Render a GitHub-green arcade shooter where a starfighter destroys each contribution with 1 bullet per commit."""
-    grid_x0 = 136.0
-    grid_y0 = 112.0
+    """Render a clean GitHub-green contribution grid with a starfighter shooting 1 bullet per commit."""
+    grid_x0 = 60.0
+    grid_y0 = 40.0
     col_step = 17.6
-    row_step = 21.0
+    row_step = 20.5
     cell_w = 13.5
     cell_h = 13.5
-    ship_y = 304.0
+    ship_y = 222.0
 
     # Active cells sorted left-to-right by column, bottom-to-top by row (row 6 -> row 0)
     active_cells = sorted([d for d in days if d.count > 0], key=lambda d: (d.col, -d.row))
 
-    # Build deterministic timeline across a 20s loop
-    # 5% -> 88% is active combat (83% of 20s = 16.6s)
     loop_sec = 20.0
-    start_pct = 5.0
-    end_pct = 88.0
+    start_pct = 4.0
+    end_pct = 90.0
 
-    # Weight each cell by (1 move slot + count bullet slots)
     weights = [1.2 + min(d.count, 25) * 0.45 for d in active_cells]
     total_w = sum(weights) if weights else 1.0
 
@@ -314,13 +311,12 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
 
         cx = grid_x0 + d.col * col_step + cell_w / 2.0
         if d.col != last_col:
-            # Slide to this column right before firing
             ship_keyframes.append((max(start_pct, t0 - 0.15), cx))
             last_col = d.col
         ship_keyframes.append((t1, cx))
         cur_pct = t1
 
-    ship_keyframes.append((95.0, grid_x0 + 52 * col_step + cell_w / 2.0))
+    ship_keyframes.append((96.0, grid_x0 + 52 * col_step + cell_w / 2.0))
     ship_keyframes.append((100.0, grid_x0 + cell_w / 2.0))
 
     ship_kf_css = "\n".join(
@@ -328,7 +324,6 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
         for pct, sx in ship_keyframes
     )
 
-    # Month & Day labels (GitHub style)
     month_labels_svg: list[str] = []
     seen_months: set[tuple[int, int]] = set()
     for d in sorted(days, key=lambda item: item.date):
@@ -352,7 +347,6 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
             f'font-family="\'Cascadia Code\', \'Consolas\', monospace" font-size="11" fill="#8b949e">{label}</text>'
         )
 
-    # Contribution grid cells, bullets (1 per contribution), and destruction animations
     cells_svg: list[str] = []
     bullets_svg: list[str] = []
     extra_css: list[str] = []
@@ -361,7 +355,6 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
         x = grid_x0 + d.col * col_step
         y = grid_y0 + d.row * row_step
 
-        # Base empty GitHub slot (always underneath)
         cells_svg.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="2.5" '
             f'fill="#161b22" stroke="#21262d" stroke-width="0.6"/>'
@@ -374,10 +367,9 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
         color = github_green(d.level, d.count)
         cid = f"c_{d.col}_{d.row}"
 
-        # Active green block that flashes white on final hit and disappears (destroyed!)
         cells_svg.append(
             f'<rect class="{cid}" x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="2.5" '
-            f'fill="{color}" stroke="#39d353" stroke-opacity="0.35" stroke-width="0.5">'
+            f'fill="{color}">'
             f'<title>{d.date}: {d.count} contribution{"s" if d.count != 1 else ""}</title></rect>'
         )
 
@@ -392,7 +384,6 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
             f"}}"
         )
 
-        # Fire 1 bullet per contribution from ship_y up to cell y
         cx = x + cell_w / 2.0
         target_y = y + cell_h / 2.0
         bullet_span = max(0.25, (t1 - t0) * 0.85)
@@ -415,36 +406,23 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
                 f"}}"
             )
 
-    # Scrolling vertical arcade laser streaks (inspired by Image 2 background)
-    streaks_svg = "".join(
-        f'<line x1="{120 + i * 52}" y1="68" x2="{120 + i * 52}" y2="345" '
-        f'stroke="#{"39d353" if i % 3 == 0 else "0e4429"}" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="14 26"/>'
-        for i in range(19)
-    )
-
-    # Legend (Less ... More)
     legend_colors = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
     legend_svg = "".join(
-        f'<rect x="{960 + i * 16}" y="268" width="11" height="11" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.5"/>'
+        f'<rect x="{882 + i * 16}" y="191" width="11" height="11" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.5"/>'
         for i, c in enumerate(legend_colors)
     )
 
-    score = total * 100
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 360" width="1160" height="360" role="img" aria-label="GitHub Green Arcade Contribution Shooter">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1016 246" width="1016" height="246" role="img" aria-label="GitHub Green Contribution Shooter">
   <defs>
-    <pattern id="hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="8" height="16" fill="#0e4429"/>
-      <rect x="8" width="8" height="16" fill="#161b22"/>
-    </pattern>
     <filter id="greenGlow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feGaussianBlur stdDeviation="2.2" result="blur"/>
       <feMerge>
         <feMergeNode in="blur"/>
         <feMergeNode in="SourceGraphic"/>
       </feMerge>
     </filter>
     <clipPath id="arcadeClip">
-      <rect x="0" y="0" width="1160" height="360" rx="14"/>
+      <rect x="0" y="0" width="1016" height="246" rx="10"/>
     </clipPath>
   </defs>
 
@@ -455,80 +433,31 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
     @keyframes shipMove {{
 {ship_kf_css}
     }}
-    .clear-banner {{
-      animation: clearFlash {loop_sec:.1f}s linear infinite;
-      opacity: 0;
-    }}
-    @keyframes clearFlash {{
-      0%, 88% {{ opacity: 0; }}
-      90%, 96% {{ opacity: 1; }}
-      98%, 100% {{ opacity: 0; }}
-    }}
     {chr(10).join(extra_css)}
   </style>
 
   <g clip-path="url(#arcadeClip)">
-    <rect width="1160" height="360" fill="#0d1117"/>
-    <g>{streaks_svg}</g>
+    <rect width="1016" height="246" fill="#0d1117"/>
 
-    <!-- Left & Right Arcade Hazard Sidebars (Image 2 style) -->
-    <rect x="0" y="0" width="54" height="360" fill="#161b22"/>
-    <rect x="54" y="0" width="8" height="360" fill="url(#hazard)"/>
-    <rect x="1106" y="0" width="54" height="360" fill="#161b22"/>
-    <rect x="1098" y="0" width="8" height="360" fill="url(#hazard)"/>
-
-    <!-- Top Arcade HUD Bar -->
-    <rect x="62" y="0" width="1036" height="58" fill="#0d1117" fill-opacity="0.92"/>
-    <line x1="62" y1="58" x2="1098" y2="58" stroke="#30363d" stroke-width="1"/>
-
-    <text x="86" y="24" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11" font-weight="700" fill="#8b949e">SCORE</text>
-    <text x="86" y="44" font-family="'Cascadia Code', 'Consolas', monospace" font-size="18" font-weight="800" fill="#39d353">{score:06d}</text>
-
-    <text x="240" y="24" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11" font-weight="700" fill="#8b949e">SPEED</text>
-    <text x="240" y="44" font-family="'Cascadia Code', 'Consolas', monospace" font-size="16" font-weight="800" fill="#39d353">&gt;&gt;&gt;&gt;</text>
-
-    <text x="580" y="26" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="14" font-weight="800" letter-spacing="1.5" fill="#e6edf3">CONTRIBUTION SHOOTER · @{username}</text>
-    <text x="580" y="45" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" fill="#39d353">{total} TARGETS · 1 BULLET PER CONTRIBUTION</text>
-
-    <text x="1074" y="24" text-anchor="end" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11" font-weight="700" fill="#8b949e">LIVES</text>
-    <text x="1074" y="44" text-anchor="end" font-family="'Cascadia Code', 'Consolas', monospace" font-size="16" font-weight="800" fill="#39d353">▲ x3</text>
-
-    <!-- GitHub Contribution Frame (Image 3 style) -->
-    <rect x="86" y="80" width="988" height="208" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
     {''.join(month_labels_svg)}
     {''.join(day_labels_svg)}
-
-    <!-- Contribution Grid Cells -->
     <g>{''.join(cells_svg)}</g>
 
-    <!-- Less ... More Legend -->
-    <text x="952" y="277" text-anchor="end" font-family="'Cascadia Code', 'Consolas', monospace" font-size="10.5" fill="#8b949e">Less</text>
+    <text x="874" y="200" text-anchor="end" font-family="'Cascadia Code', 'Consolas', monospace" font-size="10.5" fill="#8b949e">Less</text>
     {legend_svg}
-    <text x="1044" y="277" font-family="'Cascadia Code', 'Consolas', monospace" font-size="10.5" fill="#8b949e">More</text>
+    <text x="966" y="200" font-family="'Cascadia Code', 'Consolas', monospace" font-size="10.5" fill="#8b949e">More</text>
 
-    <!-- Laser Bullets -->
     <g filter="url(#greenGlow)">{''.join(bullets_svg)}</g>
 
-    <!-- Arcade Starfighter Aircraft at bottom of contributions table -->
     <g class="ship" filter="url(#greenGlow)">
-      <!-- Thruster flame -->
-      <polygon points="-4,12 4,12 0,22" fill="#39d353"/>
-      <!-- Main wings -->
-      <polygon points="0,-16 -16,10 -6,8 -4,12 4,12 6,8 16,10" fill="#e6edf3" stroke="#39d353" stroke-width="1"/>
-      <!-- Wing cannons -->
-      <rect x="-11" y="-2" width="2.5" height="8" fill="#26a641"/>
-      <rect x="8.5" y="-2" width="2.5" height="8" fill="#26a641"/>
-      <!-- Cockpit -->
-      <polygon points="0,-10 -3.5,2 3.5,2" fill="#39d353"/>
+      <polygon points="-4,11 4,11 0,20" fill="#39d353"/>
+      <polygon points="0,-14 -14,9 -5,7 -3.5,11 3.5,11 5,7 14,9" fill="#e6edf3" stroke="#39d353" stroke-width="1"/>
+      <rect x="-10" y="-2" width="2.2" height="7" fill="#26a641"/>
+      <rect x="7.8" y="-2" width="2.2" height="7" fill="#26a641"/>
+      <polygon points="0,-9 -3,2 3,2" fill="#39d353"/>
     </g>
 
-    <!-- Stage Clear Overlay -->
-    <g class="clear-banner">
-      <rect x="370" y="156" width="420" height="48" rx="8" fill="#0d1117" fill-opacity="0.94" stroke="#39d353" stroke-width="1.5"/>
-      <text x="580" y="185" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="15" font-weight="800" fill="#39d353">STAGE CLEAR! {total}/{total} DESTROYED</text>
-    </g>
-
-    <rect x="0.5" y="0.5" width="1159" height="359" rx="13.5" fill="none" stroke="#30363d" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="1015" height="245" rx="9.5" fill="none" stroke="#30363d" stroke-width="1"/>
   </g>
 </svg>
 """
