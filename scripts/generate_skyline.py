@@ -1,18 +1,26 @@
 """Generate a cosmic 3D architectural skyline SVG aligned to the GitHub contribution grid.
 
 Animation sequence (15s loop):
-1. Flat 2D GitHub-style grid displays "HELLO" in cosmic pixels
+1. Flat 2D GitHub-style grid displays "HELLO" in glowing cosmic pixels
 2. Collapses into the original flat 2D GitHub contribution grid
-3. The grid tilts backward onto the horizontal land axis (with every cell marked)
-   and obsidian-glass cosmic skyscrapers elevate from each cell by commit count
+3. The grid tilts backward onto the horizontal land axis and obsidian-glass
+   cosmic skyscrapers elevate from each cell by commit count, with lit windows,
+   cast shadows, beacons, a reflective floor and a shooting-star sky.
+
+Usage:
+    python generate_cosmic_skyline.py                 # live data (GITHUB_USERNAME / GITHUB_TOKEN)
+    python generate_cosmic_skyline.py --demo          # synthetic data, no network
+    python generate_cosmic_skyline.py --demo --snapshot out.svg   # static "city" frame for previews
 """
 
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import json
 import math
 import os
+import random
 import re
 import urllib.request
 from dataclasses import dataclass
@@ -21,6 +29,9 @@ from pathlib import Path
 USERNAME = os.environ.get("GITHUB_USERNAME", "MR-Naveen-S")
 OUTPUT_PATH = Path(__file__).resolve().parent.parent / "assets" / "cosmic-skyline.svg"
 
+SANS = "'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif"
+MONO = "'JetBrains Mono', 'Consolas', 'SFMono-Regular', monospace"
+
 HELLO_FONT: dict[str, list[str]] = {
     "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
     "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
@@ -28,7 +39,18 @@ HELLO_FONT: dict[str, list[str]] = {
     "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
 }
 
+# Per-tier palette: (front gradient, side gradient, top face, edge highlight)
+TIERS = {
+    1: ("url(#t1Front)", "url(#t1Side)", "#38bdf8", "#38bdf8"),
+    2: ("url(#t2Front)", "url(#t2Side)", "#60a5fa", "#60a5fa"),
+    3: ("url(#t3Front)", "url(#t3Side)", "#a5b4fc", "#818cf8"),
+    4: ("url(#t4Front)", "url(#t4Side)", "#e9d5ff", "#c4b5fd"),
+}
 
+
+# --------------------------------------------------------------------------- #
+# Data
+# --------------------------------------------------------------------------- #
 def build_hello_cells(start_col: int = 10) -> set[tuple[int, int]]:
     """Return (col, row) coordinates that spell HELLO on the 53x7 grid."""
     cells: set[tuple[int, int]] = set()
@@ -158,6 +180,29 @@ def fetch_via_public_page(username: str) -> tuple[int, list[ContributionDay]]:
     return total, days
 
 
+def build_demo_days(seed: int = 7) -> tuple[int, list[ContributionDay]]:
+    """Synthetic calendar so the generator can be previewed offline."""
+    rng = random.Random(seed)
+    today = dt.date.today()
+    start = today - dt.timedelta(days=today.weekday() + 1 + 52 * 7)  # a Sunday
+    days: list[ContributionDay] = []
+    for col in range(53):
+        for row in range(7):
+            date = start + dt.timedelta(days=col * 7 + row)
+            if date > today:
+                continue
+            busy = 0.35 + 0.45 * math.sin(col / 6.0) ** 2
+            roll = rng.random()
+            if roll > busy + (0.12 if row in (0, 6) else 0.28):
+                count = 0
+            else:
+                count = int(rng.paretovariate(1.6)) + rng.randint(0, 3)
+                count = min(count, 38)
+            level = 0 if count == 0 else 1 if count < 3 else 2 if count < 5 else 3 if count < 8 else 4
+            days.append(ContributionDay(date.isoformat(), col, row, count, level))
+    return sum(d.count for d in days), days
+
+
 def compute_stats(days: list[ContributionDay]) -> tuple[int, int, str, int]:
     """Return (active_days, max_count, max_date, longest_streak)."""
     ordered = sorted(days, key=lambda d: d.date)
@@ -174,6 +219,9 @@ def compute_stats(days: list[ContributionDay]) -> tuple[int, int, str, int]:
     return active_days, best.count, best.date, longest
 
 
+# --------------------------------------------------------------------------- #
+# Geometry helpers
+# --------------------------------------------------------------------------- #
 def skyscraper_height(count: int, max_count: int) -> float:
     """Map contribution count monotonically to tower height in pixels."""
     if count <= 0:
@@ -187,6 +235,16 @@ def skyscraper_height(count: int, max_count: int) -> float:
     linear_part = count / max_count
     log_part = math.log1p(count) / math.log1p(max_count)
     return min_h + (0.45 * linear_part + 0.55 * log_part) * (max_h - min_h)
+
+
+def tier_of(d: ContributionDay) -> int:
+    if d.level >= 4 or d.count >= 8:
+        return 4
+    if d.level == 3 or d.count >= 5:
+        return 3
+    if d.level == 2 or d.count >= 3:
+        return 2
+    return 1
 
 
 def github_tile_color(level: int, count: int) -> str:
@@ -206,6 +264,9 @@ def fmt_pts(pts: list[tuple[float, float]]) -> str:
     return " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
 
 
+# --------------------------------------------------------------------------- #
+# Towers
+# --------------------------------------------------------------------------- #
 def draw_prism(
     x0: float,
     w: float,
@@ -217,114 +278,288 @@ def draw_prism(
     front_fill: str,
     side_fill: str,
     top_fill: str,
-    edge_color: str = "#38bdf8",
+    edge_color: str,
 ) -> str:
-    """Draw a 3D glass prism with crisp edge highlights."""
+    """Draw a 3D glass prism with sheen, rim light and crisp edges."""
     yl = y_bot - h_left
     yr = y_bot - h_right
     p_front = [(x0, yl), (x0 + w, yr), (x0 + w, y_bot), (x0, y_bot)]
     p_side = [(x0 + w, yr), (x0 + w + dx, yr + dy), (x0 + w + dx, y_bot + dy), (x0 + w, y_bot)]
     p_top = [(x0, yl), (x0 + dx, yl + dy), (x0 + w + dx, yr + dy), (x0 + w, yr)]
+    front_pts = fmt_pts(p_front)
     return (
-        f'<polygon points="{fmt_pts(p_side)}" fill="{side_fill}" stroke="#040817" stroke-width="0.45"/>'
-        f'<polygon points="{fmt_pts(p_front)}" fill="{front_fill}" stroke="#040817" stroke-width="0.45"/>'
-        f'<polygon points="{fmt_pts(p_top)}" fill="{top_fill}" stroke="{edge_color}" stroke-opacity="0.55" stroke-width="0.45"/>'
-        f'<line x1="{x0:.1f}" y1="{yl:.1f}" x2="{x0:.1f}" y2="{y_bot:.1f}" stroke="{edge_color}" stroke-opacity="0.28" stroke-width="0.6"/>'
+        f'<polygon points="{fmt_pts(p_side)}" fill="{side_fill}" stroke="#020510" stroke-width="0.4"/>'
+        f'<polygon points="{front_pts}" fill="{front_fill}" stroke="#020510" stroke-width="0.4"/>'
+        f'<polygon points="{front_pts}" fill="url(#sheen)"/>'
+        f'<polygon points="{fmt_pts(p_top)}" fill="{top_fill}" stroke="{edge_color}" stroke-opacity="0.75" stroke-width="0.5"/>'
+        f'<line x1="{x0:.1f}" y1="{yl:.1f}" x2="{x0:.1f}" y2="{y_bot:.1f}" stroke="{edge_color}" stroke-opacity="0.35" stroke-width="0.6"/>'
+        f'<line x1="{x0 + w:.1f}" y1="{yr:.1f}" x2="{x0 + w:.1f}" y2="{y_bot:.1f}" stroke="#e0f2fe" stroke-opacity="0.28" stroke-width="0.5"/>'
     )
 
 
-def draw_windows(
-    x0: float, w: float, y_bot: float, h: float, color: str, opacity: float = 0.65
-) -> str:
-    """Draw crisp architectural floor window bands across a glass facade."""
-    if h < 22.0 or w < 6.0:
-        return ""
-    lines: list[str] = []
-    floor_step = 7.5
-    floors = int((h - 8.0) // floor_step)
+def lit_windows(
+    rng: random.Random, x0: float, w: float, y_bot: float, h: float, density: float = 0.58
+) -> tuple[str, str]:
+    """Return (cool_path_d, warm_path_d): scattered lit office windows on a facade."""
+    if h < 14.0 or w < 6.0:
+        return "", ""
+    step = 6.2
+    floors = int((h - 5.0) // step)
+    cols = max(2, int((w - 3.0) // 3.6))
+    cell = (w - 3.0) / cols
+    cool: list[str] = []
+    warm: list[str] = []
     for fl in range(1, floors + 1):
-        wy = y_bot - fl * floor_step
-        if wy <= y_bot - h + 5.0:
-            break
-        # Alternate subtle intensity for realistic lit office floors
-        fl_op = opacity if (fl % 3 != 0) else opacity * 0.45
-        lines.append(
-            f'<line x1="{x0 + 2.0:.1f}" y1="{wy:.1f}" x2="{x0 + w - 2.0:.1f}" y2="{wy:.1f}" '
-            f'stroke="{color}" stroke-opacity="{fl_op:.2f}" stroke-width="1.4" stroke-dasharray="1.8 1.6"/>'
-        )
-    return "".join(lines)
+        wy = y_bot - fl * step + 1.0
+        for c in range(cols):
+            roll = rng.random()
+            if roll > density:
+                continue
+            wx = x0 + 1.5 + c * cell + cell * 0.18
+            seg = f"M{wx:.1f} {wy:.1f}h{cell * 0.64:.1f}"
+            (warm if roll < density * 0.2 else cool).append(seg)
+    return "".join(cool), "".join(warm)
 
 
 def build_architectural_tower(
     d: ContributionDay, h: float, cell_w: float, dx: float, dy: float
 ) -> str:
     """Build a sleek obsidian-glass & starlight skyscraper anchored at (0, 0)."""
-    parts: list[str] = [f'<title>{d.date}: {d.count} contribution{"s" if d.count != 1 else ""}</title>']
+    rng = random.Random(d.date)
+    tier = tier_of(d)
+    front, side, top, edge = TIERS[tier]
+    cool_d: list[str] = []
+    warm_d: list[str] = []
 
-    # Subtle glowing base plinth on the land cell
-    plinth = [(0.0, 0.0), (dx, dy), (cell_w + dx, dy), (cell_w, 0.0)]
-    parts.append(f'<polygon points="{fmt_pts(plinth)}" fill="#38bdf8" fill-opacity="0.18"/>')
+    def add_windows(x0: float, w: float, y_bot: float, hh: float, dens: float = 0.58) -> None:
+        c, wm = lit_windows(rng, x0, w, y_bot, hh, dens)
+        cool_d.append(c)
+        warm_d.append(wm)
 
-    if d.level >= 4 or d.count >= 8:
-        # Tier 4: Supertall Stepped Glass Citadel (Obsidian-Indigo + Starlight Cyan Crown)
-        h1 = h * 0.36
-        h2 = h * 0.74
-        h3 = h
-        parts.append(draw_prism(0.0, cell_w, 0.0, h1, h1, dx, dy, "url(#t4Front)", "#0d1330", "#60a5fa", "#7dd3fc"))
-        parts.append(draw_windows(0.0, cell_w, 0.0, h1, "#bae6fd", 0.55))
+    parts: list[str] = [f"<title>{d.date}: {d.count} contribution{'s' if d.count != 1 else ''}</title>"]
 
-        parts.append(draw_prism(1.6, cell_w - 3.2, -h1, h2 - h1, h2 - h1, dx * 0.85, dy * 0.85, "url(#t4Front)", "#131c44", "#38bdf8", "#a5f3fc"))
-        parts.append(draw_windows(1.6, cell_w - 3.2, -h1, h2 - h1, "#e0f2fe", 0.72))
+    # Glowing base plinth on the land cell
+    plinth = [(-1.5, 1.0), (dx - 1.5, dy - 0.5), (cell_w + dx + 1.5, dy - 0.5), (cell_w + 1.5, 1.0)]
+    parts.append(f'<polygon points="{fmt_pts(plinth)}" fill="{edge}" fill-opacity="0.22"/>')
 
-        parts.append(draw_prism(3.4, cell_w - 6.8, -h2, h3 - h2, h3 - h2 + 4.5, dx * 0.7, dy * 0.7, "url(#t4Crown)", "#1e2b5e", "#e0f2fe", "#ffffff"))
-
-        # Twin illuminated vertical mullions + spire
-        cx = cell_w / 2.0
-        sx = cx + dx * 0.35
-        sy = -h + dy * 0.35 - 2.0
+    tail = ""
+    if tier == 4:
+        # Supertall stepped citadel with a starlight crown and magenta beacon
+        h1, h2, h3 = h * 0.36, h * 0.74, h
+        parts.append(draw_prism(0.0, cell_w, 0.0, h1, h1, dx, dy, front, side, "#a5b4fc", edge))
+        add_windows(0.0, cell_w, 0.0, h1, 0.62)
         parts.append(
-            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 16:.1f}" stroke="#e0f2fe" stroke-width="1.2"/>'
-            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 16:.1f}" r="2.4" fill="#38bdf8" filter="url(#glow)"/>'
+            draw_prism(1.6, cell_w - 3.2, -h1, h2 - h1, h2 - h1, dx * 0.85, dy * 0.85, front, side, "#c4b5fd", edge)
         )
-    elif d.level == 3 or d.count >= 5:
-        # Tier 3: Slanted-Crown Sapphire Glass Spire
-        parts.append(draw_prism(0.5, cell_w - 1.0, 0.0, h, h * 0.88, dx, dy, "url(#t3Front)", "#0c1433", "#7dd3fc", "#38bdf8"))
-        parts.append(draw_windows(0.5, cell_w - 1.0, 0.0, h * 0.85, "#bae6fd", 0.65))
+        add_windows(1.6, cell_w - 3.2, -h1, h2 - h1, 0.66)
+        parts.append(
+            draw_prism(3.4, cell_w - 6.8, -h2, h3 - h2, h3 - h2 + 4.5, dx * 0.7, dy * 0.7,
+                       "url(#t4Crown)", side, "#ffffff", "#f5d0fe")
+        )
+        # Glowing setback bands
+        for yb, x_a, x_b in ((-h1, 0.0, cell_w), (-h2, 1.6, cell_w - 1.6)):
+            parts.append(
+                f'<line x1="{x_a:.1f}" y1="{yb:.1f}" x2="{x_b:.1f}" y2="{yb:.1f}" '
+                f'stroke="#f0abfc" stroke-opacity="0.75" stroke-width="0.9"/>'
+            )
+        sx = cell_w / 2.0 + dx * 0.35
+        sy = -h + dy * 0.35 - 2.0
+        tail = (
+            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 18:.1f}" stroke="#f5d0fe" stroke-width="1.1"/>'
+            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 18:.1f}" r="2.6" fill="#f0abfc" filter="url(#glow)"/>'
+        )
+    elif tier == 3:
+        # Slanted-crown sapphire spire
+        parts.append(draw_prism(0.5, cell_w - 1.0, 0.0, h, h * 0.88, dx, dy, front, side, top, edge))
+        add_windows(0.5, cell_w - 1.0, 0.0, h * 0.85, 0.6)
         sx = 3.0 + dx * 0.5
         sy = -h + dy * 0.5
-        parts.append(
-            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 10:.1f}" stroke="#bae6fd" stroke-width="1.0"/>'
-            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 10:.1f}" r="1.9" fill="#7dd3fc" filter="url(#glow)"/>'
+        tail = (
+            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 11:.1f}" stroke="#c7d2fe" stroke-width="1"/>'
+            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 11:.1f}" r="2" fill="#a5b4fc" filter="url(#glow)"/>'
         )
-    elif d.level == 2 or d.count >= 3:
-        # Tier 2: Stepped Setback Sapphire Tower
+    elif tier == 2:
+        # Stepped setback tower
         h1 = h * 0.56
-        parts.append(draw_prism(0.4, cell_w - 0.8, 0.0, h1, h1, dx, dy, "url(#t2Front)", "#091029", "#60a5fa", "#60a5fa"))
-        parts.append(draw_windows(0.4, cell_w - 0.8, 0.0, h1, "#93c5fd", 0.55))
-        parts.append(draw_prism(2.2, cell_w - 4.4, -h1, h - h1, h - h1, dx * 0.8, dy * 0.8, "url(#t2Front)", "#0e1738", "#93c5fd", "#93c5fd"))
-        parts.append(draw_windows(2.2, cell_w - 4.4, -h1, h - h1, "#bfdbfe", 0.65))
+        parts.append(draw_prism(0.4, cell_w - 0.8, 0.0, h1, h1, dx, dy, front, side, top, edge))
+        add_windows(0.4, cell_w - 0.8, 0.0, h1, 0.55)
+        parts.append(
+            draw_prism(2.2, cell_w - 4.4, -h1, h - h1, h - h1, dx * 0.8, dy * 0.8, front, side, "#bfdbfe", edge)
+        )
+        add_windows(2.2, cell_w - 4.4, -h1, h - h1, 0.6)
     else:
-        # Tier 1: Sleek Obsidian Low-Rise Pod
-        parts.append(draw_prism(0.8, cell_w - 1.6, 0.0, h * 0.86, h, dx * 0.9, dy * 0.9, "url(#t1Front)", "#070c1e", "#38bdf8", "#38bdf8"))
-        parts.append(draw_windows(0.8, cell_w - 1.6, 0.0, h * 0.82, "#7dd3fc", 0.45))
+        # Low-rise obsidian pod
+        parts.append(draw_prism(0.8, cell_w - 1.6, 0.0, h * 0.86, h, dx * 0.9, dy * 0.9, front, side, top, edge))
+        add_windows(0.8, cell_w - 1.6, 0.0, h * 0.82, 0.5)
 
+    cool = "".join(cool_d)
+    warm = "".join(warm_d)
+    flick = ("win-flick-a", "win-flick-b", "")[rng.randrange(3)]
+    if cool:
+        parts.append(
+            f'<path d="{cool}" fill="none" stroke="#bae6fd" stroke-opacity="0.8" stroke-width="2" class="{flick}"/>'
+        )
+    if warm:
+        parts.append(f'<path d="{warm}" fill="none" stroke="#fde68a" stroke-opacity="0.9" stroke-width="2"/>')
+    parts.append(tail)
     return "".join(parts)
 
 
-def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -> str:
+# --------------------------------------------------------------------------- #
+# Static scenery
+# --------------------------------------------------------------------------- #
+def build_sky() -> str:
+    """Stars, sparkles, nebulae, galactic band and shooting stars."""
+    rng = random.Random(42)
+    tints = ["#f8fafc", "#f8fafc", "#bae6fd", "#c7d2fe", "#fbcfe8"]
+    stars: list[str] = []
+    for i in range(130):
+        sx = rng.uniform(8, 1192)
+        sy = rng.uniform(8, 330) ** 1.0
+        sr = rng.choice((0.5, 0.7, 0.9, 1.1, 1.5))
+        cls = ("twinkle-a", "twinkle-b", "twinkle-c")[i % 3]
+        stars.append(f'<circle class="{cls}" cx="{sx:.0f}" cy="{sy:.0f}" r="{sr:.2f}" fill="{rng.choice(tints)}"/>')
+
+    sparkles: list[str] = []
+    for i in range(9):
+        x = rng.uniform(60, 1140)
+        y = rng.uniform(20, 210)
+        s = rng.uniform(4.5, 8.0)
+        cls = ("twinkle-a", "twinkle-b", "twinkle-c")[i % 3]
+        sparkles.append(
+            f'<path class="{cls}" d="M{x:.0f},{y - s:.1f} Q{x:.0f},{y:.0f} {x + s:.1f},{y:.0f} '
+            f'Q{x:.0f},{y:.0f} {x:.0f},{y + s:.1f} Q{x:.0f},{y:.0f} {x - s:.1f},{y:.0f} '
+            f'Q{x:.0f},{y:.0f} {x:.0f},{y - s:.1f}Z" fill="#e0f2fe"/>'
+        )
+
+    return (
+        '<ellipse cx="320" cy="150" rx="340" ry="130" fill="url(#nebulaViolet)"/>'
+        '<ellipse cx="880" cy="210" rx="360" ry="140" fill="url(#nebulaCyan)"/>'
+        '<ellipse cx="620" cy="70" rx="300" ry="90" fill="url(#nebulaPink)"/>'
+        '<g transform="rotate(-14 600 150)" filter="url(#bigBlur)">'
+        '<ellipse cx="600" cy="150" rx="760" ry="46" fill="url(#galaxyBand)"/></g>'
+        f'<g>{"".join(stars)}</g><g>{"".join(sparkles)}</g>'
+        '<g transform="translate(150,34)"><line class="shoot shoot-a" x1="0" y1="0" x2="-84" y2="-34" '
+        'stroke="url(#streak)" stroke-width="1.6" stroke-linecap="round"/></g>'
+        '<g transform="translate(760,22)"><line class="shoot shoot-b" x1="0" y1="0" x2="-70" y2="-28" '
+        'stroke="url(#streak)" stroke-width="1.4" stroke-linecap="round"/></g>'
+    )
+
+
+def build_moon() -> str:
+    return (
+        '<circle cx="1075" cy="96" r="78" fill="url(#moonGlow)" opacity="0.55"/>'
+        '<circle cx="1075" cy="96" r="52" fill="url(#moonGlow)"/>'
+        '<circle cx="1075" cy="96" r="22" fill="url(#moonBody)"/>'
+        '<circle cx="1068" cy="89" r="4.2" fill="#93c5fd" fill-opacity="0.28"/>'
+        '<circle cx="1082" cy="101" r="3" fill="#93c5fd" fill-opacity="0.24"/>'
+        '<circle cx="1079" cy="86" r="2" fill="#93c5fd" fill-opacity="0.22"/>'
+        '<circle cx="1066" cy="103" r="2.2" fill="#93c5fd" fill-opacity="0.2"/>'
+    )
+
+
+def build_floor() -> str:
+    """Reflective perspective floor beneath the city (fades in with the skyline)."""
+    lines: list[str] = []
+    vp_x, vp_y = 600.0, 330.0
+    top_y, bot_y = 442.0, 560.0
+    t = (top_y - vp_y) / (bot_y - vp_y)
+    for k in range(-16, 17):
+        xb = 600 + k * 90
+        xt = vp_x + (xb - vp_x) * t
+        lines.append(f"M{xt:.1f} {top_y:.0f}L{xb:.1f} {bot_y:.0f}")
+    for y in (452, 466, 484, 508, 536):
+        lines.append(f"M0 {y}H1200")
+    return (
+        f'<rect x="0" y="{top_y:.0f}" width="1200" height="{bot_y - top_y:.0f}" fill="url(#floorFill)"/>'
+        f'<path d="{"".join(lines)}" fill="none" stroke="#38bdf8" stroke-opacity="0.09" stroke-width="0.8"/>'
+        f'<rect x="0" y="{top_y - 1:.0f}" width="1200" height="1.4" fill="url(#horizonLine)"/>'
+    )
+
+
+# --------------------------------------------------------------------------- #
+# CSS
+# --------------------------------------------------------------------------- #
+CSS = """
+.twinkle-a { animation: twinkle 3.8s ease-in-out infinite; }
+.twinkle-b { animation: twinkle 5.2s ease-in-out infinite 1.4s; }
+.twinkle-c { animation: twinkle 4.4s ease-in-out infinite 2.6s; }
+.beacon { animation: pulseBeacon 2.4s ease-in-out infinite; }
+.win-flick-a { animation: flick 5.5s ease-in-out infinite; }
+.win-flick-b { animation: flick 7.3s ease-in-out infinite 2s; }
+.px { animation: shimmer 2.6s ease-in-out infinite; }
+
+.land-plane { transform-origin: __PX__px __PY__px; animation: tiltLand 15s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.hello-layer { animation: helloSeq 15s ease-in-out infinite; }
+.github-layer { animation: githubSeq 15s ease-in-out infinite; }
+.elevate { transform-origin: 0px 0px; animation: elevateSeq 15s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+.city-fade { animation: cityFade 15s ease-in-out infinite; }
+.cap-a { animation: capA 15s ease-in-out infinite; }
+.cap-b { animation: capB 15s ease-in-out infinite; }
+.cap-c { animation: capC 15s ease-in-out infinite; }
+.shoot { opacity: 0; }
+.shoot-a { animation: shootA 15s linear infinite; }
+.shoot-b { animation: shootB 15s linear infinite; }
+
+@keyframes tiltLand {
+  0%, 38% { transform: skewX(0deg) scaleY(1); }
+  47%, 91% { transform: skewX(__SKEW__deg) scaleY(__SCALE__); }
+  97%, 100% { transform: skewX(0deg) scaleY(1); }
+}
+@keyframes helloSeq { 0%, 17% { opacity: 1; } 23%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes githubSeq {
+  0%, 18% { opacity: 0; } 24%, 44% { opacity: 1; } 50%, 93% { opacity: 0.38; } 98%, 100% { opacity: 0; }
+}
+@keyframes elevateSeq {
+  0%, 46% { transform: scaleY(0); opacity: 0; }
+  49% { opacity: 1; }
+  60%, 88% { transform: scaleY(1); opacity: 1; }
+  94%, 100% { transform: scaleY(0); opacity: 0; }
+}
+@keyframes cityFade { 0%, 46% { opacity: 0; } 58%, 88% { opacity: 1; } 94%, 100% { opacity: 0; } }
+@keyframes capA { 0%, 17% { opacity: 1; } 22%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes capB { 0%, 21% { opacity: 0; } 25%, 40% { opacity: 1; } 45%, 100% { opacity: 0; } }
+@keyframes capC { 0%, 47% { opacity: 0; } 52%, 88% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.95; } }
+@keyframes pulseBeacon { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes flick { 0%, 100% { opacity: 1; } 42% { opacity: 0.35; } 58% { opacity: 0.9; } }
+@keyframes shimmer { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
+@keyframes shootA {
+  0%, 6% { opacity: 0; transform: translate(0, 0); }
+  7% { opacity: 1; }
+  11%, 100% { opacity: 0; transform: translate(300px, 122px); }
+}
+@keyframes shootB {
+  0%, 62% { opacity: 0; transform: translate(0, 0); }
+  63% { opacity: 1; }
+  67%, 100% { opacity: 0; transform: translate(260px, 106px); }
+}
+"""
+
+SNAPSHOT_CSS = """
+* { animation: none !important; }
+.land-plane { transform: none; }
+.hello-layer, .cap-a, .cap-b, .shoot { opacity: 0; }
+.github-layer { opacity: 0.38; }
+.elevate, .city-fade, .cap-c { opacity: 1; transform: none; }
+"""
+
+
+# --------------------------------------------------------------------------- #
+# Render
+# --------------------------------------------------------------------------- #
+def render_skyline_svg(
+    username: str, total: int, days: list[ContributionDay], snapshot: bool = False
+) -> str:
     """Render the HELLO -> Flat GitHub -> Tilted Land + Obsidian Glass Skyscrapers SVG."""
     active_days, max_count, max_date, longest_streak = compute_stats(days)
     hello_cells = build_hello_cells(start_col=10)
 
-    grid_x0 = 96.0
-    grid_y0 = 264.0
-    col_step = 19.6
-    row_step = 23.0
-    cell_w = 15.0
-    cell_h = 15.0
+    grid_x0, grid_y0 = 96.0, 264.0
+    col_step, row_step = 19.6, 23.0
+    cell_w = cell_h = 15.0
 
-    pivot_x = 600.0
-    pivot_y = 440.0
+    pivot_x, pivot_y = 600.0, 440.0
     land_scale_y = 0.40
     land_skew_deg = -30.0
     tan_skew = math.tan(math.radians(land_skew_deg))
@@ -337,14 +572,7 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
     depth_x = -(cell_h * land_scale_y) * tan_skew
     depth_y = -(cell_h * land_scale_y)
 
-    stars_svg: list[str] = []
-    for i in range(70):
-        sx = (i * 197 + 43) % 1180 + 10
-        sy = (i * 89 + 29) % 240 + 14
-        sr = 0.8 + (i % 4) * 0.35
-        cls = ("twinkle-a", "twinkle-b", "twinkle-c")[i % 3]
-        stars_svg.append(f'<circle class="{cls}" cx="{sx}" cy="{sy}" r="{sr:.2f}"/>')
-
+    # Month / weekday labels --------------------------------------------------
     month_labels_svg: list[str] = []
     seen_months: set[tuple[int, int]] = set()
     for d in sorted(days, key=lambda item: item.date):
@@ -354,26 +582,23 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
         ym = (parsed.year, parsed.month)
         if ym not in seen_months and parsed.day <= 10:
             seen_months.add(ym)
-            mx = grid_x0 + d.col * col_step
-            my = grid_y0 - 12.0
             month_labels_svg.append(
-                f'<text x="{mx:.1f}" y="{my:.1f}" '
-                f'font-family="\'Segoe UI\', system-ui, sans-serif" font-size="11.5" '
-                f'font-weight="600" fill="#94a3b8">{parsed.strftime("%b")}</text>'
+                f'<text x="{grid_x0 + d.col * col_step:.1f}" y="{grid_y0 - 12.0:.1f}" '
+                f'font-family="{SANS}" font-size="11.5" font-weight="600" fill="#94a3b8">'
+                f'{parsed.strftime("%b")}</text>'
             )
 
-    day_labels_svg = []
-    for r, label in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        ly = grid_y0 + r * row_step + 11.5
-        day_labels_svg.append(
-            f'<text x="{grid_x0 - 14:.1f}" y="{ly:.1f}" text-anchor="end" '
-            f'font-family="\'Segoe UI\', system-ui, sans-serif" font-size="11.5" '
-            f'font-weight="600" fill="#94a3b8">{label}</text>'
-        )
+    day_labels_svg = [
+        f'<text x="{grid_x0 - 14:.1f}" y="{grid_y0 + r * row_step + 11.5:.1f}" text-anchor="end" '
+        f'font-family="{SANS}" font-size="11.5" font-weight="600" fill="#94a3b8">{label}</text>'
+        for r, label in ((1, "Mon"), (3, "Wed"), (5, "Fri"))
+    ]
 
+    # Cells, tiles, shadows, towers -------------------------------------------
     base_pads_svg: list[str] = []
     hello_svg: list[str] = []
     github_tiles_svg: list[str] = []
+    shadows_svg: list[str] = []
     buildings_svg: list[str] = []
 
     for d in sorted(days, key=lambda item: (item.row, -item.col)):
@@ -381,195 +606,251 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
         y = grid_y0 + d.row * row_step
 
         base_pads_svg.append(
-            f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3" '
-            f'fill="#0f172a" fill-opacity="0.95" stroke="#1e293b" stroke-opacity="0.85" stroke-width="0.75"/>'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3.5" '
+            f'fill="#0b1226" fill-opacity="0.95" stroke="#22304d" stroke-opacity="0.9" stroke-width="0.75"/>'
         )
 
         if (d.col, d.row) in hello_cells:
             hello_color = "#38bdf8" if d.col < 24 else ("#818cf8" if d.col < 38 else "#22d3ee")
             hello_svg.append(
-                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3" '
-                f'fill="{hello_color}" stroke="#e0f2fe" stroke-opacity="0.65" stroke-width="0.8"/>'
+                f'<rect class="px" style="animation-delay:{(d.col * 7 + d.row * 3) % 13 * 0.19:.2f}s" '
+                f'x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3.5" '
+                f'fill="{hello_color}" stroke="#e0f2fe" stroke-opacity="0.7" stroke-width="0.8"/>'
             )
 
         if d.count > 0:
             gh_color = github_tile_color(d.level, d.count)
             github_tiles_svg.append(
-                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3" '
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3.5" '
                 f'fill="{gh_color}" stroke="#0b0f29" stroke-width="0.4"/>'
             )
 
             bx, by = to_land(x, y + cell_h)
             h = skyscraper_height(d.count, max_count)
+
+            # Cast shadow: moon sits top-right, so shadows fall toward the viewer's left.
+            length = min(h * 0.5, 64.0)
+            shadow = [
+                (bx, by),
+                (bx + cell_w, by),
+                (bx + cell_w - length, by + length * 0.3),
+                (bx - length, by + length * 0.3),
+            ]
+            shadows_svg.append(f'<polygon points="{fmt_pts(shadow)}" fill="#010208" fill-opacity="0.38"/>')
+
             delay_ms = d.col * 12
             tower_inner = build_architectural_tower(d, h, cell_w, depth_x, depth_y)
             buildings_svg.append(
                 f'<g transform="translate({bx:.1f},{by:.1f})">'
                 f'<g class="elevate" style="animation-delay:{delay_ms}ms">{tower_inner}</g>'
-                f'</g>'
+                f"</g>"
             )
+
+    # Header chips (auto-sized) ----------------------------------------------
+    chip_specs = [
+        (f"Active days  {active_days}", "#38bdf8", "#7dd3fc"),
+        (f"Peak day  {max_count} commits", "#818cf8", "#c7d2fe"),
+        (f"Longest streak  {longest_streak}d", "#22d3ee", "#a5f3fc"),
+    ]
+    chips_svg: list[str] = []
+    cx = 0.0
+    for text, stroke, fill in chip_specs:
+        w = 24 + len(text) * 6.3
+        chips_svg.append(
+            f'<rect x="{cx:.0f}" y="0" width="{w:.0f}" height="26" rx="13" fill="#0b1226" fill-opacity="0.82" '
+            f'stroke="{stroke}" stroke-opacity="0.55"/>'
+            f'<circle cx="{cx + 13:.0f}" cy="13" r="3" fill="{stroke}"/>'
+            f'<text x="{cx + 23:.0f}" y="17.5" fill="{fill}">{text}</text>'
+        )
+        cx += w + 10
+
+    # Legend -------------------------------------------------------------------
+    legend_svg = (
+        f'<g transform="translate(900,521)" font-family="{SANS}" font-size="11" fill="#94a3b8">'
+        '<text x="0" y="10">Fewer</text>'
+        '<rect x="40" y="1" width="12" height="12" rx="3" fill="#38bdf8" fill-opacity="0.85"/>'
+        '<rect x="58" y="1" width="12" height="12" rx="3" fill="#60a5fa" fill-opacity="0.9"/>'
+        '<rect x="76" y="1" width="12" height="12" rx="3" fill="#818cf8"/>'
+        '<rect x="94" y="1" width="12" height="12" rx="3" fill="#c4b5fd"/>'
+        '<text x="114" y="10">More</text></g>'
+    )
+
+    # Stars / scenery -----------------------------------------------------------
+    sky_svg = build_sky()
+    moon_svg = build_moon()
+    floor_svg = build_floor()
+
+    css = (
+        CSS.replace("__PX__", f"{pivot_x:.0f}")
+        .replace("__PY__", f"{pivot_y:.0f}")
+        .replace("__SKEW__", f"{land_skew_deg:.0f}")
+        .replace("__SCALE__", f"{land_scale_y:.2f}")
+    )
+    if snapshot:
+        css += SNAPSHOT_CSS
+    plane_transform = ""
+    if snapshot:
+        plane_transform = (
+            f' transform="translate({pivot_x:.0f},{pivot_y:.0f}) skewX({land_skew_deg:.0f}) '
+            f'scale(1,{land_scale_y:.2f}) translate({-pivot_x:.0f},{-pivot_y:.0f})"'
+        )
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="Cosmic Contribution Skyline for {username}">
   <defs>
     <linearGradient id="skyBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#030511"/>
-      <stop offset="50%" stop-color="#070c22"/>
-      <stop offset="100%" stop-color="#0f0b29"/>
+      <stop offset="0%" stop-color="#02040e"/>
+      <stop offset="48%" stop-color="#060b20"/>
+      <stop offset="100%" stop-color="#0e0928"/>
     </linearGradient>
-    <radialGradient id="horizonGlow" cx="50%" cy="68%" r="55%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
-      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.12"/>
+    <radialGradient id="horizonGlow" cx="50%" cy="76%" r="58%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.20"/>
+      <stop offset="50%" stop-color="#6366f1" stop-opacity="0.12"/>
       <stop offset="100%" stop-color="#030511" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="nebulaViolet"><stop offset="0%" stop-color="#7c3aed" stop-opacity="0.22"/><stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+    <radialGradient id="nebulaCyan"><stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.18"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="nebulaPink"><stop offset="0%" stop-color="#db2777" stop-opacity="0.14"/><stop offset="100%" stop-color="#db2777" stop-opacity="0"/></radialGradient>
+    <linearGradient id="galaxyBand" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#a5b4fc" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
     <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/>
-      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.40"/>
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="t1Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1e3a5f"/>
-      <stop offset="100%" stop-color="#090f24"/>
+    <radialGradient id="moonBody" cx="38%" cy="35%" r="75%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </radialGradient>
+    <linearGradient id="streak" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
     </linearGradient>
-    <linearGradient id="t2Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#254785"/>
-      <stop offset="100%" stop-color="#0b122b"/>
-    </linearGradient>
-    <linearGradient id="t3Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#3b5bdb"/>
-      <stop offset="55%" stop-color="#1e2a63"/>
-      <stop offset="100%" stop-color="#090f24"/>
-    </linearGradient>
-    <linearGradient id="t4Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="28%" stop-color="#3b5bdb"/>
-      <stop offset="100%" stop-color="#0a1029"/>
-    </linearGradient>
-    <linearGradient id="t4Crown" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#e0f2fe"/>
-      <stop offset="100%" stop-color="#2563eb"/>
+      <stop offset="55%" stop-color="#a5b4fc"/>
+      <stop offset="100%" stop-color="#f0abfc"/>
     </linearGradient>
-    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="2.5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <linearGradient id="landFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0a1128" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#050816" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="landStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#6366f1" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.7"/>
+    </linearGradient>
+    <linearGradient id="floorFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0c1a3f" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#030511" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="horizonLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="cityGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="62%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="t1Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1f4d7a"/><stop offset="100%" stop-color="#070d20"/></linearGradient>
+    <linearGradient id="t1Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#14304f"/><stop offset="100%" stop-color="#03060f"/></linearGradient>
+    <linearGradient id="t2Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2d62bd"/><stop offset="100%" stop-color="#0a1230"/></linearGradient>
+    <linearGradient id="t2Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1a3a86"/><stop offset="100%" stop-color="#050914"/></linearGradient>
+    <linearGradient id="t3Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5b6cf0"/><stop offset="55%" stop-color="#232b73"/><stop offset="100%" stop-color="#080d22"/></linearGradient>
+    <linearGradient id="t3Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3441a5"/><stop offset="100%" stop-color="#050818"/></linearGradient>
+    <linearGradient id="t4Front" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#67e8f9"/><stop offset="28%" stop-color="#6366f1"/><stop offset="68%" stop-color="#27226b"/><stop offset="100%" stop-color="#070a1c"/></linearGradient>
+    <linearGradient id="t4Side" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5b4fe0"/><stop offset="45%" stop-color="#1c1a5c"/><stop offset="100%" stop-color="#04050f"/></linearGradient>
+    <linearGradient id="t4Crown" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#a5b4fc"/></linearGradient>
+
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <clipPath id="cardClip">
-      <rect x="0" y="0" width="1200" height="560" rx="18"/>
-    </clipPath>
+    <filter id="softGlow" x="-10%" y="-30%" width="120%" height="160%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bigBlur" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="16"/></filter>
+    <clipPath id="cardClip"><rect x="0" y="0" width="1200" height="560" rx="18"/></clipPath>
   </defs>
 
-  <style>
-    .twinkle-a {{ animation: twinkle 3.8s ease-in-out infinite; }}
-    .twinkle-b {{ animation: twinkle 5.2s ease-in-out infinite 1.4s; }}
-    .twinkle-c {{ animation: twinkle 4.4s ease-in-out infinite 2.6s; }}
-    .beacon {{ animation: pulseBeacon 2.4s ease-in-out infinite; }}
-
-    .land-plane {{
-      transform-origin: {pivot_x:.0f}px {pivot_y:.0f}px;
-      animation: tiltLand 15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }}
-    .hello-layer {{
-      animation: helloSeq 15s ease-in-out infinite;
-    }}
-    .github-layer {{
-      animation: githubSeq 15s ease-in-out infinite;
-    }}
-    .elevate {{
-      transform-origin: 0px 0px;
-      animation: elevateSeq 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }}
-
-    @keyframes tiltLand {{
-      0%, 38% {{ transform: skewX(0deg) scaleY(1); }}
-      47%, 91% {{ transform: skewX({land_skew_deg:.0f}deg) scaleY({land_scale_y:.2f}); }}
-      97%, 100% {{ transform: skewX(0deg) scaleY(1); }}
-    }}
-    @keyframes helloSeq {{
-      0%, 17% {{ opacity: 1; }}
-      23%, 96% {{ opacity: 0; }}
-      100% {{ opacity: 1; }}
-    }}
-    @keyframes githubSeq {{
-      0%, 18% {{ opacity: 0; }}
-      24%, 44% {{ opacity: 1; }}
-      50%, 93% {{ opacity: 0.38; }}
-      98%, 100% {{ opacity: 0; }}
-    }}
-    @keyframes elevateSeq {{
-      0%, 46% {{ transform: scaleY(0); opacity: 0; }}
-      49% {{ opacity: 1; }}
-      60%, 88% {{ transform: scaleY(1); opacity: 1; }}
-      94%, 100% {{ transform: scaleY(0); opacity: 0; }}
-    }}
-    @keyframes twinkle {{
-      0%, 100% {{ opacity: 0.25; }}
-      50% {{ opacity: 0.95; }}
-    }}
-    @keyframes pulseBeacon {{
-      0%, 100% {{ opacity: 0.55; }}
-      50% {{ opacity: 1; }}
-    }}
-  </style>
+  <style>{css}</style>
 
   <g clip-path="url(#cardClip)">
     <rect width="1200" height="560" fill="url(#skyBg)"/>
     <rect width="1200" height="560" fill="url(#horizonGlow)"/>
+    {sky_svg}
+    {moon_svg}
 
-    <g fill="#f8fafc">
-      {''.join(stars_svg)}
-    </g>
+    <g class="city-fade">{floor_svg}</g>
+    <ellipse class="city-fade" cx="600" cy="436" rx="620" ry="70" fill="url(#cityGlow)"/>
 
-    <circle cx="1075" cy="96" r="46" fill="url(#moonGlow)"/>
-    <circle cx="1075" cy="96" r="18" fill="#e0f2fe"/>
-    <circle cx="1081" cy="92" r="15" fill="#070c22" opacity="0.25"/>
+    <text x="36" y="44" font-family="{SANS}" font-size="22" font-weight="800" letter-spacing="1.6" fill="url(#titleGrad)">COSMIC CONTRIBUTION SKYLINE</text>
+    <text x="36" y="66" font-family="{MONO}" font-size="13" fill="#38bdf8">@{username}  •  {total:,} contributions in the last year</text>
+    <g transform="translate(36,80)" font-family="{SANS}" font-size="11.5" font-weight="600">{''.join(chips_svg)}</g>
 
-    <text x="36" y="42" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="1.4" fill="#f8fafc">COSMIC CONTRIBUTION SKYLINE</text>
-    <text x="36" y="64" font-family="'Consolas', monospace" font-size="13" fill="#38bdf8">@{username}  •  {total} contributions in the last year</text>
-
-    <g transform="translate(36, 78)" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="600">
-      <rect x="0" y="0" width="132" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-opacity="0.45"/>
-      <text x="10" y="16" fill="#7dd3fc">Active Days: {active_days}</text>
-
-      <rect x="142" y="0" width="142" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#818cf8" stroke-opacity="0.45"/>
-      <text x="152" y="16" fill="#c7d2fe">Peak Day: {max_count} commits</text>
-
-      <rect x="294" y="0" width="136" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#22d3ee" stroke-opacity="0.45"/>
-      <text x="304" y="16" fill="#a5f3fc">Max Streak: {longest_streak}d</text>
-    </g>
-
-    <g class="land-plane">
-      <rect x="44" y="232" width="1112" height="214" rx="12" fill="#060919" fill-opacity="0.72" stroke="#334155" stroke-opacity="0.7" stroke-width="1.2"/>
+    <g class="land-plane"{plane_transform}>
+      <rect x="44" y="232" width="1112" height="214" rx="14" fill="url(#landFill)" stroke="url(#landStroke)" stroke-width="1.4"/>
       {''.join(month_labels_svg)}
       {''.join(day_labels_svg)}
       <g>{''.join(base_pads_svg)}</g>
-      <g class="hello-layer">{''.join(hello_svg)}</g>
+      <g class="hello-layer" filter="url(#softGlow)">{''.join(hello_svg)}</g>
       <g class="github-layer">{''.join(github_tiles_svg)}</g>
     </g>
 
+    <g class="city-fade">{''.join(shadows_svg)}</g>
     <g>{''.join(buildings_svg)}</g>
 
-    <text x="44" y="536" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#94a3b8">HELLO  →  GitHub Grid  →  Horizontal Land + Obsidian Glass Skyscrapers  •  Peak: {max_date} ({max_count})</text>
-    <rect x="1" y="1" width="1198" height="558" rx="17" fill="none" stroke="#3b82f6" stroke-opacity="0.35" stroke-width="1.5"/>
+    <g font-family="{SANS}" font-size="11.5" fill="#94a3b8">
+      <text class="cap-a" x="44" y="536">Step 1 of 3  ·  Hello, world</text>
+      <text class="cap-b" x="44" y="536">Step 2 of 3  ·  A year of commits, one cell per day</text>
+      <text class="cap-c" x="44" y="536">Step 3 of 3  ·  Every commit raises the skyline  ·  Peak: {max_date} ({max_count})</text>
+    </g>
+    {legend_svg}
+    <rect x="1" y="1" width="1198" height="558" rx="17" fill="none" stroke="url(#landStroke)" stroke-opacity="0.6" stroke-width="1.5"/>
   </g>
 </svg>
 """
     return svg
 
 
+# --------------------------------------------------------------------------- #
+# CLI
+# --------------------------------------------------------------------------- #
 def main() -> None:
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    result = fetch_via_graphql(USERNAME, token) if token else None
-    if result is None:
-        total, days = fetch_via_public_page(USERNAME)
-    else:
-        total, days = result
+    parser = argparse.ArgumentParser(description="Generate the cosmic contribution skyline SVG.")
+    parser.add_argument("--user", default=USERNAME, help="GitHub username")
+    parser.add_argument("--demo", action="store_true", help="use synthetic data (no network)")
+    parser.add_argument("--out", type=Path, default=OUTPUT_PATH, help="output SVG path")
+    parser.add_argument("--snapshot", type=Path, help="also write a static, final-state frame (for previews)")
+    args = parser.parse_args()
 
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    svg_content = render_skyline_svg(USERNAME, total, days)
-    OUTPUT_PATH.write_text(svg_content, encoding="utf-8")
-    print(f"Generated {OUTPUT_PATH} ({len(days)} days, {total} total contributions)")
+    if args.demo:
+        total, days = build_demo_days()
+    else:
+        token = os.environ.get("GITHUB_TOKEN", "").strip()
+        result = fetch_via_graphql(args.user, token) if token else None
+        total, days = result if result is not None else fetch_via_public_page(args.user)
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(render_skyline_svg(args.user, total, days), encoding="utf-8")
+    print(f"Generated {args.out} ({len(days)} days, {total} total contributions)")
+
+    if args.snapshot:
+        args.snapshot.parent.mkdir(parents=True, exist_ok=True)
+        args.snapshot.write_text(render_skyline_svg(args.user, total, days, snapshot=True), encoding="utf-8")
+        print(f"Wrote static preview frame to {args.snapshot}")
 
 
 if __name__ == "__main__":
