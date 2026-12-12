@@ -1,4 +1,4 @@
-name: Update Cosmic Contribution Skyline
+name: Update GitHub Arcade Profile
 
 on:
   schedule:
@@ -8,14 +8,14 @@ on:
     branches:
       - main
     paths:
-      - "scripts/generate_skyline.py"
+      - "scripts/generate_arcade_profile.py"
       - ".github/workflows/update-skyline.yml"
 
 permissions:
   contents: write
 
 jobs:
-  update-skyline:
+  update-arcade-profile:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,20 +26,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate Cosmic Contribution Skyline
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Generate Terminal Profile & Arcade Contribution Shooter SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
-        run: python scripts/generate_skyline.py
+        run: python scripts/generate_arcade_profile.py
 
-      - name: Commit updated skyline SVG
+      - name: Commit updated SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain assets/cosmic-skyline.svg)" ]; then
-            git add assets/cosmic-skyline.svg
-            git commit -m "chore: update cosmic contribution skyline"
+          if [ -n "$(git status --porcelain assets/terminal-profile.svg assets/arcade-contributions.svg)" ]; then
+            git add assets/terminal-profile.svg assets/arcade-contributions.svg
+            git commit -m "chore: update github arcade profile svgs"
             git push
           else
-            echo "No changes to cosmic-skyline.svg"
+            echo "No changes to arcade profile SVGs"
           fi

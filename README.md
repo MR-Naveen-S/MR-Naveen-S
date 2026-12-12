@@ -1,39 +1,33 @@
 <div align="center">
 
-  <img src="./assets/cosmic-banner.svg" alt="Naveen S" width="100%" />
+  <img src="./assets/terminal-profile.svg" alt="Naveen S - Terminal Profile" width="100%" />
 
   <br/>
   <br/>
 
   <a href="https://www.linkedin.com/in/naveen-s-a5bb17328">
-    <img src="https://img.shields.io/badge/LinkedIn-Naveen_S-38bdf8?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=0b0f29" alt="LinkedIn" />
+    <img src="https://img.shields.io/badge/LinkedIn-Naveen_S-39d353?style=for-the-badge&logo=linkedin&logoColor=0d1117&labelColor=161b22" alt="LinkedIn" />
   </a>
   <a href="mailto:nn9819687@gmail.com">
-    <img src="https://img.shields.io/badge/Email-nn9819687%40gmail.com-a855f7?style=for-the-badge&logo=gmail&logoColor=white&labelColor=0b0f29" alt="Email" />
+    <img src="https://img.shields.io/badge/Email-nn9819687%40gmail.com-26a641?style=for-the-badge&logo=gmail&logoColor=white&labelColor=161b22" alt="Email" />
   </a>
   <a href="https://github.com/MR-Naveen-S?tab=repositories">
-    <img src="https://img.shields.io/badge/Repositories-13-22d3ee?style=for-the-badge&logo=github&logoColor=white&labelColor=0b0f29" alt="Repositories" />
+    <img src="https://img.shields.io/badge/Repos-13-006d32?style=for-the-badge&logo=github&logoColor=white&labelColor=161b22" alt="Repositories" />
   </a>
 
 </div>
 
 ---
 
-### About
-
-Computer Science & Engineering undergraduate at **KPR Institute of Engineering and Technology** (2024–2028, **9.05 CGPA**), focused on **C, Python, SQL**, **Computer Vision**, and **Level 1 Industrial Automation**.
-
----
-
-### Contribution Skyline
+### 🕹️ Contribution Shooter
 
 <div align="center">
-  <img src="./assets/cosmic-skyline.svg" alt="Cosmic Contribution Skyline" width="100%" />
+  <img src="./assets/arcade-contributions.svg" alt="GitHub Green Arcade Contribution Shooter" width="100%" />
 </div>
 
 ---
 
-### Experience
+### 🧭 Quest Log · Experience
 
 **Starlit Steel Building Solutions** — *Intern, Industrial Automation Project* (Gopichettipalayam, TN · 4 Weeks)
 - Built and deployed a **Gate Entry System** with **Level 1 Automation**, replacing manual logs with computerized tracking.
@@ -42,7 +36,7 @@ Computer Science & Engineering undergraduate at **KPR Institute of Engineering a
 
 ---
 
-### Projects
+### 🎒 Inventory · Projects
 
 <table>
   <tr>
@@ -97,18 +91,30 @@ Computer Science & Engineering undergraduate at **KPR Institute of Engineering a
 
 ---
 
-### Skills
+### 🧩 Skill Tree
 
-| Area | Stack |
-| :--- | :--- |
-| **Programming** | C (Proficient), Python, SQL (PostgreSQL / MySQL), Java (Basics) |
-| **Web** | HTML5, CSS3, JavaScript (Basics), Responsive Web Design |
-| **Data & Analytics** | Power BI, QGIS, Tableau, Data Modeling |
-| **Design & Tools** | Figma (UI/UX), MATLAB, Git / GitHub, VS Code |
+<div align="center">
+
+  ![C](https://img.shields.io/badge/C-39d353?style=for-the-badge&logo=c&logoColor=0d1117&labelColor=161b22)
+  ![Python](https://img.shields.io/badge/Python-26a641?style=for-the-badge&logo=python&logoColor=white&labelColor=161b22)
+  ![SQL](https://img.shields.io/badge/SQL-006d32?style=for-the-badge&logo=postgresql&logoColor=white&labelColor=161b22)
+  ![Java](https://img.shields.io/badge/Java-39d353?style=for-the-badge&logo=openjdk&logoColor=0d1117&labelColor=161b22)
+  ![HTML5](https://img.shields.io/badge/HTML5-26a641?style=for-the-badge&logo=html5&logoColor=white&labelColor=161b22)
+  ![CSS3](https://img.shields.io/badge/CSS3-006d32?style=for-the-badge&logo=css3&logoColor=white&labelColor=161b22)
+  ![JavaScript](https://img.shields.io/badge/JavaScript-39d353?style=for-the-badge&logo=javascript&logoColor=0d1117&labelColor=161b22)
+  <br/>
+  ![Power BI](https://img.shields.io/badge/Power_BI-26a641?style=for-the-badge&logo=powerbi&logoColor=white&labelColor=161b22)
+  ![QGIS](https://img.shields.io/badge/QGIS-39d353?style=for-the-badge&logo=qgis&logoColor=0d1117&labelColor=161b22)
+  ![Tableau](https://img.shields.io/badge/Tableau-006d32?style=for-the-badge&logo=tableau&logoColor=white&labelColor=161b22)
+  ![Figma](https://img.shields.io/badge/Figma-26a641?style=for-the-badge&logo=figma&logoColor=white&labelColor=161b22)
+  ![MATLAB](https://img.shields.io/badge/MATLAB-006d32?style=for-the-badge&logo=mathworks&logoColor=white&labelColor=161b22)
+  ![Git](https://img.shields.io/badge/Git-39d353?style=for-the-badge&logo=git&logoColor=0d1117&labelColor=161b22)
+
+</div>
 
 ---
 
-### Education & Certifications
+### 🏆 Achievements & Education
 
 - **B.E. Computer Science & Engineering** — KPR Institute of Engineering and Technology, Coimbatore (2024–2028) · **CGPA: 9.05**
 - **HSC (Class XII): 95%** | **SSLC (Class X): 93.3%** — P.D.R.V. Matric. Higher Secondary School, Dharmapuri
@@ -117,19 +123,13 @@ Computer Science & Engineering undergraduate at **KPR Institute of Engineering a
 
 ---
 
-### Stats
+### 📊 Player Stats
 
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=MR-Naveen-S&show_icons=true&hide_border=true&bg_color=0b0f29&title_color=38bdf8&text_color=cbd5e1&icon_color=a855f7&ring_color=22d3ee" alt="GitHub Stats" height="170" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=MR-Naveen-S&layout=compact&hide_border=true&bg_color=0b0f29&title_color=38bdf8&text_color=cbd5e1" alt="Top Languages" height="170" />
+  <img src="https://github-readme-stats.vercel.app/api?username=MR-Naveen-S&show_icons=true&bg_color=0d1117&title_color=39d353&text_color=e6edf3&icon_color=26a641&border_color=30363d&ring_color=39d353" alt="GitHub Stats" height="170" />
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=MR-Naveen-S&layout=compact&bg_color=0d1117&title_color=39d353&text_color=e6edf3&border_color=30363d" alt="Top Languages" height="170" />
 </div>
 
 <div align="center">
-  <img src="https://streak-stats.demolab.com/?user=MR-Naveen-S&hide_border=true&background=0b0f29&stroke=312e81&ring=38bdf8&fire=ec4899&currStreakLabel=c084fc&sideLabels=cbd5e1&currStreakNum=f8fafc&sideNums=f8fafc&dates=94a3b8" alt="GitHub Streak" />
-</div>
-
----
-
-<div align="center">
-  <img src="./assets/cosmic-footer.svg" alt="Footer" width="100%" />
+  <img src="https://streak-stats.demolab.com/?user=MR-Naveen-S&background=0d1117&border=30363d&stroke=30363d&ring=39d353&fire=39d353&currStreakLabel=39d353&sideLabels=e6edf3&currStreakNum=e6edf3&sideNums=e6edf3&dates=8b949e" alt="GitHub Streak" />
 </div>
