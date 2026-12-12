@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" width="1200" height="120" role="img" aria-label="Cosmic Footer">
+  <defs>
+    <linearGradient id="footerBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#040613"/>
+      <stop offset="50%" stop-color="#0f0b2e"/>
+      <stop offset="100%" stop-color="#040613"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#a855f7" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ec4899" stop-opacity="0.35"/>
+    </linearGradient>
+    <clipPath id="footerClip">
+      <rect x="0" y="0" width="1200" height="120" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#footerClip)">
+    <rect width="1200" height="120" fill="url(#footerBg)"/>
+    <path d="M0,78 C220,38 420,108 640,68 C860,28 1020,96 1200,56 L1200,120 L0,120 Z" fill="url(#waveGrad)" opacity="0.35"/>
+    <path d="M0,92 C260,56 460,114 700,78 C920,44 1060,104 1200,74 L1200,120 L0,120 Z" fill="url(#waveGrad)" opacity="0.55"/>
+
+    <g fill="#f8fafc" opacity="0.75">
+      <circle cx="110" cy="28" r="1.2"/>
+      <circle cx="245" cy="42" r="1.5"/>
+      <circle cx="380" cy="22" r="1.1"/>
+      <circle cx="520" cy="36" r="1.4"/>
+      <circle cx="690" cy="24" r="1.5"/>
+      <circle cx="830" cy="40" r="1.2"/>
+      <circle cx="980" cy="26" r="1.6"/>
+      <circle cx="1115" cy="38" r="1.2"/>
+    </g>
+
+    <text x="600" y="54" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="1.8" fill="#e2e8f0">✦  EXPLORING THE UNIVERSE OF CODE, ONE COMMIT AT A TIME  ✦</text>
+    <rect x="1" y="1" width="1198" height="118" rx="15" fill="none" stroke="#4f46e5" stroke-opacity="0.35" stroke-width="1.2"/>
+  </g>
+</svg>

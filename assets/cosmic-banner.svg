@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Naveen S - Cosmic GitHub Profile Banner">
+  <defs>
+    <linearGradient id="spaceBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040613"/>
+      <stop offset="45%" stop-color="#0a0e29"/>
+      <stop offset="100%" stop-color="#140b2e"/>
+    </linearGradient>
+
+    <radialGradient id="nebulaPurple" cx="25%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.32"/>
+      <stop offset="50%" stop-color="#6366f1" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#040613" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="nebulaCyan" cx="78%" cy="65%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#3b82f6" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#040613" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="70%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+
+    <linearGradient id="planetGrad" x1="20%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="45%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#c084fc" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.15"/>
+    </linearGradient>
+
+    <linearGradient id="meteorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="bannerClip">
+      <rect x="0" y="0" width="1200" height="320" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .twinkle-a { animation: twinkle 3.6s ease-in-out infinite; }
+    .twinkle-b { animation: twinkle 5.1s ease-in-out infinite 1.2s; }
+    .twinkle-c { animation: twinkle 4.3s ease-in-out infinite 2.4s; }
+    .float-planet { animation: floatY 7s ease-in-out infinite; }
+    .shoot-1 { animation: shoot 6.5s linear infinite; }
+    .shoot-2 { animation: shoot 9s linear infinite 3.2s; }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes shoot {
+      0% { transform: translate(-180px, -40px); opacity: 0; }
+      8% { opacity: 1; }
+      28% { transform: translate(620px, 160px); opacity: 0; }
+      100% { transform: translate(620px, 160px); opacity: 0; }
+    }
+  </style>
+
+  <g clip-path="url(#bannerClip)">
+    <!-- Deep space base & nebula clouds -->
+    <rect width="1200" height="320" fill="url(#spaceBg)"/>
+    <rect width="1200" height="320" fill="url(#nebulaPurple)"/>
+    <rect width="1200" height="320" fill="url(#nebulaCyan)"/>
+
+    <!-- Subtle cosmic grid horizon -->
+    <g opacity="0.16" stroke="#38bdf8" stroke-width="0.7">
+      <line x1="0" y1="275" x2="1200" y2="275"/>
+      <line x1="0" y1="292" x2="1200" y2="292"/>
+      <line x1="0" y1="308" x2="1200" y2="308"/>
+      <line x1="120" y1="275" x2="20" y2="320"/>
+      <line x1="280" y1="275" x2="210" y2="320"/>
+      <line x1="440" y1="275" x2="400" y2="320"/>
+      <line x1="600" y1="275" x2="600" y2="320"/>
+      <line x1="760" y1="275" x2="800" y2="320"/>
+      <line x1="920" y1="275" x2="990" y2="320"/>
+      <line x1="1080" y1="275" x2="1180" y2="320"/>
+    </g>
+
+    <!-- Starfield -->
+    <g fill="#f8fafc">
+      <circle class="twinkle-a" cx="65" cy="48" r="1.4"/>
+      <circle class="twinkle-b" cx="140" cy="112" r="1.1"/>
+      <circle class="twinkle-c" cx="215" cy="40" r="1.7"/>
+      <circle class="twinkle-a" cx="310" cy="82" r="1.0"/>
+      <circle class="twinkle-b" cx="420" cy="34" r="1.5"/>
+      <circle class="twinkle-c" cx="515" cy="64" r="1.2"/>
+      <circle class="twinkle-a" cx="635" cy="45" r="1.6"/>
+      <circle class="twinkle-b" cx="735" cy="95" r="1.1"/>
+      <circle class="twinkle-c" cx="845" cy="38" r="1.5"/>
+      <circle class="twinkle-a" cx="955" cy="70" r="1.2"/>
+      <circle class="twinkle-b" cx="1125" cy="52" r="1.6"/>
+      <circle class="twinkle-c" cx="90" cy="220" r="1.3"/>
+      <circle class="twinkle-a" cx="195" cy="255" r="1.1"/>
+      <circle class="twinkle-b" cx="790" cy="235" r="1.4"/>
+      <circle class="twinkle-c" cx="895" cy="250" r="1.2"/>
+      <circle class="twinkle-a" cx="1145" cy="240" r="1.5"/>
+      <circle cx="260" cy="145" r="0.9" opacity="0.5"/>
+      <circle cx="475" cy="240" r="0.9" opacity="0.45"/>
+      <circle cx="695" cy="258" r="1.0" opacity="0.55"/>
+      <circle cx="1010" cy="265" r="0.9" opacity="0.5"/>
+    </g>
+
+    <!-- Shooting stars -->
+    <g class="shoot-1">
+      <line x1="120" y1="60" x2="210" y2="83" stroke="url(#meteorGrad)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="210" cy="83" r="2.3" fill="#ffffff" filter="url(#glow)"/>
+    </g>
+    <g class="shoot-2">
+      <line x1="480" y1="30" x2="560" y2="50" stroke="url(#meteorGrad)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="560" cy="50" r="1.8" fill="#38bdf8" filter="url(#glow)"/>
+    </g>
+
+    <!-- Cosmic Ringed Planet (Right) -->
+    <g class="float-planet" transform="translate(1015, 145)">
+      <circle cx="0" cy="0" r="78" fill="#38bdf8" opacity="0.08" filter="url(#glow)"/>
+      <ellipse cx="0" cy="0" rx="108" ry="26" transform="rotate(-18)" fill="none" stroke="url(#ringGrad)" stroke-width="5"/>
+      <circle cx="0" cy="0" r="54" fill="url(#planetGrad)"/>
+      <path d="M -52,-8 A 54,54 0 0,0 52,8 A 54,48 0 0,1 -52,-8 Z" fill="#040613" opacity="0.28"/>
+      <path d="M -103,26 A 108,26 -18 0,0 103,-26" fill="none" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="-68" cy="-42" r="7" fill="#c084fc" filter="url(#glow)"/>
+    </g>
+
+    <!-- Constellation badge -->
+    <g transform="translate(76, 62)">
+      <rect x="0" y="0" width="232" height="28" rx="14" fill="#1e1b4b" fill-opacity="0.75" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1"/>
+      <circle cx="16" cy="14" r="4" fill="#22d3ee" filter="url(#glow)"/>
+      <text x="29" y="18.5" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" letter-spacing="1.4" fill="#a5f3fc">COSMIC DEVELOPER PROFILE</text>
+    </g>
+
+    <!-- Main Name & Handle -->
+    <text x="76" y="150" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" letter-spacing="1.5" fill="url(#titleGrad)" filter="url(#glow)">NAVEEN S</text>
+    <text x="78" y="185" font-family="'Consolas', 'Courier New', monospace" font-size="18" font-weight="600" fill="#c084fc">@MR-Naveen-S  •  Coimbatore, India</text>
+
+    <!-- Bio line -->
+    <text x="78" y="218" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="16" fill="#cbd5e1">2nd Year CSE Student @ KPR Institute of Engineering and Technology</text>
+
+    <!-- Focus pills -->
+    <g transform="translate(76, 238)" font-family="'Segoe UI', system-ui, -apple-system, sans-serif" font-size="12.5" font-weight="600">
+      <rect x="0" y="0" width="166" height="28" rx="8" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.55"/>
+      <text x="16" y="18.5" fill="#7dd3fc">✦ AI &amp; Computer Vision</text>
+
+      <rect x="180" y="0" width="178" height="28" rx="8" fill="#0f172a" fill-opacity="0.88" stroke="#a855f7" stroke-opacity="0.55"/>
+      <text x="196" y="18.5" fill="#d8b4fe">✦ Predictive Systems</text>
+
+      <rect x="372" y="0" width="154" height="28" rx="8" fill="#0f172a" fill-opacity="0.88" stroke="#ec4899" stroke-opacity="0.55"/>
+      <text x="388" y="18.5" fill="#f9a8d4">✦ Full-Stack Web</text>
+    </g>
+
+    <!-- Outer cosmic border -->
+    <rect x="1" y="1" width="1198" height="318" rx="17" fill="none" stroke="#4f46e5" stroke-opacity="0.4" stroke-width="1.5"/>
+  </g>
+</svg>
