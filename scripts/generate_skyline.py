@@ -4,7 +4,7 @@ Animation sequence (15s loop):
 1. Flat 2D GitHub-style grid displays "HELLO" in cosmic pixels
 2. Collapses into the original flat 2D GitHub contribution grid
 3. The grid tilts backward onto the horizontal land axis (with every cell marked)
-   and unique 3D architectural towers elevate straight up from each cell by commit count
+   and obsidian-glass cosmic skyscrapers elevate from each cell by commit count
 """
 
 from __future__ import annotations
@@ -178,7 +178,7 @@ def skyscraper_height(count: int, max_count: int) -> float:
     """Map contribution count monotonically to tower height in pixels."""
     if count <= 0:
         return 0.0
-    max_h = 185.0
+    max_h = 188.0
     min_h = 24.0
     if max_count <= 1:
         return 56.0
@@ -217,95 +217,102 @@ def draw_prism(
     front_fill: str,
     side_fill: str,
     top_fill: str,
+    edge_color: str = "#38bdf8",
 ) -> str:
-    """Draw a 3D prism with optional sloped roof (h_left != h_right)."""
+    """Draw a 3D glass prism with crisp edge highlights."""
     yl = y_bot - h_left
     yr = y_bot - h_right
     p_front = [(x0, yl), (x0 + w, yr), (x0 + w, y_bot), (x0, y_bot)]
     p_side = [(x0 + w, yr), (x0 + w + dx, yr + dy), (x0 + w + dx, y_bot + dy), (x0 + w, y_bot)]
     p_top = [(x0, yl), (x0 + dx, yl + dy), (x0 + w + dx, yr + dy), (x0 + w, yr)]
     return (
-        f'<polygon points="{fmt_pts(p_side)}" fill="{side_fill}" stroke="#050816" stroke-width="0.4"/>'
-        f'<polygon points="{fmt_pts(p_front)}" fill="{front_fill}" stroke="#050816" stroke-width="0.4"/>'
-        f'<polygon points="{fmt_pts(p_top)}" fill="{top_fill}" stroke="#f8fafc" stroke-opacity="0.32" stroke-width="0.4"/>'
+        f'<polygon points="{fmt_pts(p_side)}" fill="{side_fill}" stroke="#040817" stroke-width="0.45"/>'
+        f'<polygon points="{fmt_pts(p_front)}" fill="{front_fill}" stroke="#040817" stroke-width="0.45"/>'
+        f'<polygon points="{fmt_pts(p_top)}" fill="{top_fill}" stroke="{edge_color}" stroke-opacity="0.55" stroke-width="0.45"/>'
+        f'<line x1="{x0:.1f}" y1="{yl:.1f}" x2="{x0:.1f}" y2="{y_bot:.1f}" stroke="{edge_color}" stroke-opacity="0.28" stroke-width="0.6"/>'
     )
+
+
+def draw_windows(
+    x0: float, w: float, y_bot: float, h: float, color: str, opacity: float = 0.65
+) -> str:
+    """Draw crisp architectural floor window bands across a glass facade."""
+    if h < 22.0 or w < 6.0:
+        return ""
+    lines: list[str] = []
+    floor_step = 7.5
+    floors = int((h - 8.0) // floor_step)
+    for fl in range(1, floors + 1):
+        wy = y_bot - fl * floor_step
+        if wy <= y_bot - h + 5.0:
+            break
+        # Alternate subtle intensity for realistic lit office floors
+        fl_op = opacity if (fl % 3 != 0) else opacity * 0.45
+        lines.append(
+            f'<line x1="{x0 + 2.0:.1f}" y1="{wy:.1f}" x2="{x0 + w - 2.0:.1f}" y2="{wy:.1f}" '
+            f'stroke="{color}" stroke-opacity="{fl_op:.2f}" stroke-width="1.4" stroke-dasharray="1.8 1.6"/>'
+        )
+    return "".join(lines)
 
 
 def build_architectural_tower(
     d: ContributionDay, h: float, cell_w: float, dx: float, dy: float
 ) -> str:
-    """Build a tier-distinct futuristic cosmic tower anchored at (0, 0)."""
+    """Build a sleek obsidian-glass & starlight skyscraper anchored at (0, 0)."""
     parts: list[str] = [f'<title>{d.date}: {d.count} contribution{"s" if d.count != 1 else ""}</title>']
 
     # Subtle glowing base plinth on the land cell
     plinth = [(0.0, 0.0), (dx, dy), (cell_w + dx, dy), (cell_w, 0.0)]
-    parts.append(f'<polygon points="{fmt_pts(plinth)}" fill="#38bdf8" fill-opacity="0.22"/>')
+    parts.append(f'<polygon points="{fmt_pts(plinth)}" fill="#38bdf8" fill-opacity="0.18"/>')
 
     if d.level >= 4 or d.count >= 8:
-        # Tier 4: Multi-tiered Cosmic Citadel with glowing energy core, ring & needle spire
-        h1 = h * 0.42
-        h2 = h * 0.78
+        # Tier 4: Supertall Stepped Glass Citadel (Obsidian-Indigo + Starlight Cyan Crown)
+        h1 = h * 0.36
+        h2 = h * 0.74
         h3 = h
-        parts.append(draw_prism(0.0, cell_w, 0.0, h1, h1, dx, dy, "url(#t4Front)", "#581c87", "#f472b6"))
-        parts.append(draw_prism(1.8, cell_w - 3.6, -h1, h2 - h1, h2 - h1, dx * 0.85, dy * 0.85, "url(#t4Front)", "#701a75", "#fde047"))
-        parts.append(draw_prism(3.6, cell_w - 7.2, -h2, h3 - h2, h3 - h2 + 4.0, dx * 0.7, dy * 0.7, "#f472b6", "#831843", "#fef08a"))
-        # Vertical neon energy core strip
+        parts.append(draw_prism(0.0, cell_w, 0.0, h1, h1, dx, dy, "url(#t4Front)", "#0d1330", "#60a5fa", "#7dd3fc"))
+        parts.append(draw_windows(0.0, cell_w, 0.0, h1, "#bae6fd", 0.55))
+
+        parts.append(draw_prism(1.6, cell_w - 3.2, -h1, h2 - h1, h2 - h1, dx * 0.85, dy * 0.85, "url(#t4Front)", "#131c44", "#38bdf8", "#a5f3fc"))
+        parts.append(draw_windows(1.6, cell_w - 3.2, -h1, h2 - h1, "#e0f2fe", 0.72))
+
+        parts.append(draw_prism(3.4, cell_w - 6.8, -h2, h3 - h2, h3 - h2 + 4.5, dx * 0.7, dy * 0.7, "url(#t4Crown)", "#1e2b5e", "#e0f2fe", "#ffffff"))
+
+        # Twin illuminated vertical mullions + spire
         cx = cell_w / 2.0
-        parts.append(
-            f'<line x1="{cx:.1f}" y1="-3" x2="{cx:.1f}" y2="{-h + 2:.1f}" '
-            f'stroke="#fef08a" stroke-opacity="0.88" stroke-width="1.6"/>'
-        )
-        # Observation halo ring
-        parts.append(
-            f'<ellipse cx="{cx + dx * 0.35:.1f}" cy="{-h2:.1f}" rx="8.5" ry="2.2" '
-            f'fill="none" stroke="#fde047" stroke-width="1.1" stroke-opacity="0.85"/>'
-        )
-        # Tall needle spire + starlight beacon
         sx = cx + dx * 0.35
-        sy = -h + dy * 0.35
+        sy = -h + dy * 0.35 - 2.0
         parts.append(
-            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 15:.1f}" stroke="#fef9c3" stroke-width="1.2"/>'
-            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 15:.1f}" r="2.6" fill="#fde047" filter="url(#glow)"/>'
+            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 16:.1f}" stroke="#e0f2fe" stroke-width="1.2"/>'
+            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 16:.1f}" r="2.4" fill="#38bdf8" filter="url(#glow)"/>'
         )
     elif d.level == 3 or d.count >= 5:
-        # Tier 3: Angled Slanted-Crown Sci-Fi Spire with vertical light fin
-        parts.append(draw_prism(0.6, cell_w - 1.2, 0.0, h, h * 0.86, dx, dy, "url(#t3Front)", "#1e1b4b", "#22d3ee"))
-        cx = cell_w / 2.0
-        parts.append(
-            f'<line x1="{cx - 2:.1f}" y1="-3" x2="{cx - 2:.1f}" y2="{-h * 0.9:.1f}" '
-            f'stroke="#a5f3fc" stroke-opacity="0.78" stroke-width="1.4"/>'
-            f'<line x1="{cx + 2:.1f}" y1="-3" x2="{cx + 2:.1f}" y2="{-h * 0.84:.1f}" '
-            f'stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.0"/>'
-        )
+        # Tier 3: Slanted-Crown Sapphire Glass Spire
+        parts.append(draw_prism(0.5, cell_w - 1.0, 0.0, h, h * 0.88, dx, dy, "url(#t3Front)", "#0c1433", "#7dd3fc", "#38bdf8"))
+        parts.append(draw_windows(0.5, cell_w - 1.0, 0.0, h * 0.85, "#bae6fd", 0.65))
         sx = 3.0 + dx * 0.5
         sy = -h + dy * 0.5
         parts.append(
-            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 9:.1f}" stroke="#e0f2fe" stroke-width="1.0"/>'
-            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 9:.1f}" r="2.0" fill="#22d3ee" filter="url(#glow)"/>'
+            f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{sx:.1f}" y2="{sy - 10:.1f}" stroke="#bae6fd" stroke-width="1.0"/>'
+            f'<circle class="beacon" cx="{sx:.1f}" cy="{sy - 10:.1f}" r="1.9" fill="#7dd3fc" filter="url(#glow)"/>'
         )
     elif d.level == 2 or d.count >= 3:
-        # Tier 2: Stepped Setback Tower with glowing crown band
-        h1 = h * 0.55
-        parts.append(draw_prism(0.4, cell_w - 0.8, 0.0, h1, h1, dx, dy, "url(#t2Front)", "#3b0764", "#c084fc"))
-        parts.append(draw_prism(2.4, cell_w - 4.8, -h1, h - h1, h - h1, dx * 0.8, dy * 0.8, "url(#t2Front)", "#4c1d95", "#e9d5ff"))
-        cx = cell_w / 2.0
-        parts.append(
-            f'<line x1="{cx:.1f}" y1="-3" x2="{cx:.1f}" y2="{-h + 2:.1f}" '
-            f'stroke="#e9d5ff" stroke-opacity="0.65" stroke-width="1.2"/>'
-        )
+        # Tier 2: Stepped Setback Sapphire Tower
+        h1 = h * 0.56
+        parts.append(draw_prism(0.4, cell_w - 0.8, 0.0, h1, h1, dx, dy, "url(#t2Front)", "#091029", "#60a5fa", "#60a5fa"))
+        parts.append(draw_windows(0.4, cell_w - 0.8, 0.0, h1, "#93c5fd", 0.55))
+        parts.append(draw_prism(2.2, cell_w - 4.4, -h1, h - h1, h - h1, dx * 0.8, dy * 0.8, "url(#t2Front)", "#0e1738", "#93c5fd", "#93c5fd"))
+        parts.append(draw_windows(2.2, cell_w - 4.4, -h1, h - h1, "#bfdbfe", 0.65))
     else:
-        # Tier 1: Chamfered Crystal Outpost Pod
-        parts.append(draw_prism(1.0, cell_w - 2.0, 0.0, h * 0.82, h, dx * 0.9, dy * 0.9, "url(#t1Front)", "#0c4a6e", "#7dd3fc"))
-        parts.append(
-            f'<line x1="{cell_w / 2:.1f}" y1="-2" x2="{cell_w / 2:.1f}" y2="{-h * 0.85:.1f}" '
-            f'stroke="#bae6fd" stroke-opacity="0.55" stroke-width="1.0"/>'
-        )
+        # Tier 1: Sleek Obsidian Low-Rise Pod
+        parts.append(draw_prism(0.8, cell_w - 1.6, 0.0, h * 0.86, h, dx * 0.9, dy * 0.9, "url(#t1Front)", "#070c1e", "#38bdf8", "#38bdf8"))
+        parts.append(draw_windows(0.8, cell_w - 1.6, 0.0, h * 0.82, "#7dd3fc", 0.45))
 
     return "".join(parts)
 
 
 def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -> str:
-    """Render the HELLO -> Flat GitHub -> Tilted Land + Unique Architectural Towers SVG."""
+    """Render the HELLO -> Flat GitHub -> Tilted Land + Obsidian Glass Skyscrapers SVG."""
     active_days, max_count, max_date, longest_streak = compute_stats(days)
     hello_cells = build_hello_cells(start_col=10)
 
@@ -375,11 +382,11 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
 
         base_pads_svg.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3" '
-            f'fill="#111827" fill-opacity="0.95" stroke="#334155" stroke-opacity="0.7" stroke-width="0.75"/>'
+            f'fill="#0f172a" fill-opacity="0.95" stroke="#1e293b" stroke-opacity="0.85" stroke-width="0.75"/>'
         )
 
         if (d.col, d.row) in hello_cells:
-            hello_color = "#38bdf8" if d.col < 24 else ("#c084fc" if d.col < 38 else "#22d3ee")
+            hello_color = "#38bdf8" if d.col < 24 else ("#818cf8" if d.col < 38 else "#22d3ee")
             hello_svg.append(
                 f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="3" '
                 f'fill="{hello_color}" stroke="#e0f2fe" stroke-opacity="0.65" stroke-width="0.8"/>'
@@ -406,36 +413,40 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
   <defs>
     <linearGradient id="skyBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#030511"/>
-      <stop offset="50%" stop-color="#0a0e29"/>
-      <stop offset="100%" stop-color="#150b30"/>
+      <stop offset="50%" stop-color="#070c22"/>
+      <stop offset="100%" stop-color="#0f0b29"/>
     </linearGradient>
     <radialGradient id="horizonGlow" cx="50%" cy="68%" r="55%">
-      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.30"/>
-      <stop offset="55%" stop-color="#a855f7" stop-opacity="0.14"/>
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.12"/>
       <stop offset="100%" stop-color="#030511" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.95"/>
-      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.40"/>
       <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="t1Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+      <stop offset="0%" stop-color="#1e3a5f"/>
+      <stop offset="100%" stop-color="#090f24"/>
     </linearGradient>
     <linearGradient id="t2Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#c084fc"/>
-      <stop offset="100%" stop-color="#1e1b4b"/>
+      <stop offset="0%" stop-color="#254785"/>
+      <stop offset="100%" stop-color="#0b122b"/>
     </linearGradient>
     <linearGradient id="t3Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="45%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+      <stop offset="0%" stop-color="#3b5bdb"/>
+      <stop offset="55%" stop-color="#1e2a63"/>
+      <stop offset="100%" stop-color="#090f24"/>
     </linearGradient>
     <linearGradient id="t4Front" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#fde047"/>
-      <stop offset="35%" stop-color="#ec4899"/>
-      <stop offset="100%" stop-color="#3b0764"/>
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="28%" stop-color="#3b5bdb"/>
+      <stop offset="100%" stop-color="#0a1029"/>
+    </linearGradient>
+    <linearGradient id="t4Crown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#2563eb"/>
     </linearGradient>
     <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
       <feGaussianBlur stdDeviation="2.5" result="blur"/>
@@ -512,7 +523,7 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
 
     <circle cx="1075" cy="96" r="46" fill="url(#moonGlow)"/>
     <circle cx="1075" cy="96" r="18" fill="#e0f2fe"/>
-    <circle cx="1081" cy="92" r="15" fill="#0a0e29" opacity="0.22"/>
+    <circle cx="1081" cy="92" r="15" fill="#070c22" opacity="0.25"/>
 
     <text x="36" y="42" font-family="'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="800" letter-spacing="1.4" fill="#f8fafc">COSMIC CONTRIBUTION SKYLINE</text>
     <text x="36" y="64" font-family="'Consolas', monospace" font-size="13" fill="#38bdf8">@{username}  •  {total} contributions in the last year</text>
@@ -521,15 +532,15 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
       <rect x="0" y="0" width="132" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-opacity="0.45"/>
       <text x="10" y="16" fill="#7dd3fc">Active Days: {active_days}</text>
 
-      <rect x="142" y="0" width="142" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#a855f7" stroke-opacity="0.45"/>
-      <text x="152" y="16" fill="#d8b4fe">Peak Day: {max_count} commits</text>
+      <rect x="142" y="0" width="142" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#818cf8" stroke-opacity="0.45"/>
+      <text x="152" y="16" fill="#c7d2fe">Peak Day: {max_count} commits</text>
 
-      <rect x="294" y="0" width="136" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#ec4899" stroke-opacity="0.45"/>
-      <text x="304" y="16" fill="#f9a8d4">Max Streak: {longest_streak}d</text>
+      <rect x="294" y="0" width="136" height="24" rx="6" fill="#0f172a" fill-opacity="0.85" stroke="#22d3ee" stroke-opacity="0.45"/>
+      <text x="304" y="16" fill="#a5f3fc">Max Streak: {longest_streak}d</text>
     </g>
 
     <g class="land-plane">
-      <rect x="44" y="232" width="1112" height="214" rx="12" fill="#060919" fill-opacity="0.72" stroke="#4f46e5" stroke-opacity="0.6" stroke-width="1.2"/>
+      <rect x="44" y="232" width="1112" height="214" rx="12" fill="#060919" fill-opacity="0.72" stroke="#334155" stroke-opacity="0.7" stroke-width="1.2"/>
       {''.join(month_labels_svg)}
       {''.join(day_labels_svg)}
       <g>{''.join(base_pads_svg)}</g>
@@ -539,8 +550,8 @@ def render_skyline_svg(username: str, total: int, days: list[ContributionDay]) -
 
     <g>{''.join(buildings_svg)}</g>
 
-    <text x="44" y="536" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#94a3b8">HELLO  →  GitHub Grid  →  Horizontal Land + Architectural Towers  •  Peak: {max_date} ({max_count})</text>
-    <rect x="1" y="1" width="1198" height="558" rx="17" fill="none" stroke="#4f46e5" stroke-opacity="0.4" stroke-width="1.5"/>
+    <text x="44" y="536" font-family="'Segoe UI', system-ui, sans-serif" font-size="11.5" fill="#94a3b8">HELLO  →  GitHub Grid  →  Horizontal Land + Obsidian Glass Skyscrapers  •  Peak: {max_date} ({max_count})</text>
+    <rect x="1" y="1" width="1198" height="558" rx="17" fill="none" stroke="#3b82f6" stroke-opacity="0.35" stroke-width="1.5"/>
   </g>
 </svg>
 """
