@@ -132,10 +132,5 @@
 ### 📊 Player Stats
 
 <div align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=MR-Naveen-S&show_icons=true&bg_color=0d1117&title_color=39d353&text_color=e6edf3&icon_color=26a641&border_color=30363d&ring_color=39d353" alt="GitHub Stats" height="170" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=MR-Naveen-S&layout=compact&bg_color=0d1117&title_color=39d353&text_color=e6edf3&border_color=30363d" alt="Top Languages" height="170" />
-</div>
-
-<div align="center">
-  <img src="https://streak-stats.demolab.com/?user=MR-Naveen-S&background=0d1117&border=30363d&stroke=30363d&ring=39d353&fire=39d353&currStreakLabel=39d353&sideLabels=e6edf3&currStreakNum=e6edf3&sideNums=e6edf3&dates=8b949e" alt="GitHub Streak" />
+  <img src="./assets/player-stats.svg" alt="Live GitHub Stats and Streak" width="100%" />
 </div>

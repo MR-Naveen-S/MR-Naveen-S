@@ -2,7 +2,7 @@ name: Update GitHub Arcade Profile
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
   push:
     branches:
@@ -39,8 +39,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -n "$(git status --porcelain assets/terminal-profile.svg assets/arcade-contributions.svg)" ]; then
-            git add assets/terminal-profile.svg assets/arcade-contributions.svg
+          if [ -n "$(git status --porcelain assets/terminal-profile.svg assets/arcade-contributions.svg assets/player-stats.svg)" ]; then
+            git add assets/terminal-profile.svg assets/arcade-contributions.svg assets/player-stats.svg
             git commit -m "chore: update github arcade profile svgs"
             git push
           else

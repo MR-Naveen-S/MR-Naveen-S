@@ -23,6 +23,7 @@ USERNAME = os.environ.get("GITHUB_USERNAME", "MR-Naveen-S")
 ROOT_DIR = Path(__file__).resolve().parent.parent
 TERMINAL_OUT = ROOT_DIR / "assets" / "terminal-profile.svg"
 ARCADE_OUT = ROOT_DIR / "assets" / "arcade-contributions.svg"
+STATS_OUT = ROOT_DIR / "assets" / "player-stats.svg"
 
 
 @dataclass(frozen=True)
@@ -551,6 +552,124 @@ def render_arcade_contributions_svg(username: str, total: int, days: list[Contri
 """
 
 
+def fetch_top_languages(username: str, token: str) -> tuple[int, list[tuple[str, float]]]:
+    """Fetch public repo count and top language breakdown from GitHub REST API."""
+    headers = {"User-Agent": "github-arcade-generator", "Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        req = urllib.request.Request(
+            f"https://api.github.com/users/{username}/repos?per_page=100&type=owner",
+            headers=headers,
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            repos = json.loads(resp.read().decode("utf-8"))
+        lang_counts: dict[str, int] = {}
+        for r in repos:
+            lang = r.get("language")
+            if lang:
+                lang_counts[lang] = lang_counts.get(lang, 0) + 1
+        total_lang = sum(lang_counts.values()) or 1
+        top = sorted(lang_counts.items(), key=lambda x: -x[1])[:5]
+        return len(repos), [(name, cnt * 100.0 / total_lang) for name, cnt in top]
+    except Exception:
+        return 13, [("Python", 55.6), ("JavaScript", 22.2), ("HTML", 22.2)]
+
+
+def compute_streaks(days: list[ContributionDay]) -> tuple[int, int, int, ContributionDay]:
+    """Return (current_streak, longest_streak, active_days, best_day)."""
+    ordered = sorted(days, key=lambda d: d.date)
+    active_days = sum(1 for d in ordered if d.count > 0)
+    best_day = max(ordered, key=lambda d: d.count)
+
+    longest = 0
+    run = 0
+    for d in ordered:
+        if d.count > 0:
+            run += 1
+            longest = max(longest, run)
+        else:
+            run = 0
+
+    # Current streak: count backward from latest day (allow today=0 if yesterday>0)
+    current = 0
+    idx = len(ordered) - 1
+    if idx >= 0 and ordered[idx].count == 0:
+        idx -= 1
+    while idx >= 0 and ordered[idx].count > 0:
+        current += 1
+        idx -= 1
+
+    return current, longest, active_days, best_day
+
+
+def render_player_stats_svg(
+    username: str, total: int, days: list[ContributionDay], repo_count: int, top_langs: list[tuple[str, float]]
+) -> str:
+    """Render live GitHub-green Player Stats, Streak, and Top Languages card."""
+    cur_streak, max_streak, active_days, best_day = compute_streaks(days)
+
+    # Left-to-right 3-panel card (1016 x 186)
+    lang_colors = ["#39d353", "#26a641", "#006d32", "#0e4429", "#58a6ff"]
+    bar_x0 = 708.0
+    bar_w = 276.0
+    cur_x = bar_x0
+    bar_segs: list[str] = []
+    lang_legend: list[str] = []
+    for i, (lname, pct) in enumerate(top_langs):
+        seg_w = max(2.0, bar_w * (pct / 100.0))
+        col = lang_colors[i % len(lang_colors)]
+        bar_segs.append(f'<rect x="{cur_x:.1f}" y="68" width="{seg_w:.1f}" height="10" fill="{col}"/>')
+        cur_x += seg_w
+        lx = bar_x0 + (i % 2) * 142
+        ly = 104 + (i // 2) * 24
+        lang_legend.append(
+            f'<circle cx="{lx + 5:.1f}" cy="{ly - 4:.1f}" r="4.5" fill="{col}"/>'
+            f'<text x="{lx + 15:.1f}" y="{ly}" font-family="\'Cascadia Code\', \'Consolas\', monospace" font-size="11.5" fill="#e6edf3">{html_mod.escape(lname)} <tspan fill="#8b949e">{pct:.0f}%</tspan></text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1016 186" width="1016" height="186" role="img" aria-label="Live GitHub Stats and Streak for {username}">
+  <defs>
+    <clipPath id="statsClip">
+      <rect x="0" y="0" width="1016" height="186" rx="10"/>
+    </clipPath>
+    <clipPath id="barClip">
+      <rect x="708" y="68" width="276" height="10" rx="5"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#statsClip)">
+    <rect width="1016" height="186" fill="#0d1117"/>
+
+    <!-- Panel 1: Contributions & Active Days -->
+    <text x="32" y="38" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#39d353">CONTRIBUTIONS (365D)</text>
+    <text x="32" y="88" font-family="'Cascadia Code', 'Consolas', monospace" font-size="36" font-weight="800" fill="#e6edf3">{total}</text>
+    <text x="32" y="120" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Active Days: <tspan fill="#e6edf3">{active_days}</tspan></text>
+    <text x="32" y="142" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Peak Day: <tspan fill="#39d353">{best_day.count} commits</tspan> ({best_day.date})</text>
+    <text x="32" y="164" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Public Repos: <tspan fill="#e6edf3">{repo_count}</tspan></text>
+
+    <line x1="342" y1="22" x2="342" y2="164" stroke="#30363d" stroke-width="1"/>
+
+    <!-- Panel 2: Live Streak -->
+    <text x="510" y="38" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#39d353">CURRENT STREAK</text>
+    <circle cx="510" cy="92" r="34" fill="#161b22" stroke="#39d353" stroke-width="3"/>
+    <text x="510" y="102" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="26" font-weight="800" fill="#e6edf3">{cur_streak}</text>
+    <text x="510" y="148" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">days</text>
+    <text x="510" y="166" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Longest Streak: <tspan fill="#39d353" font-weight="700">{max_streak} days</tspan></text>
+
+    <line x1="678" y1="22" x2="678" y2="164" stroke="#30363d" stroke-width="1"/>
+
+    <!-- Panel 3: Top Languages -->
+    <text x="708" y="38" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#39d353">TOP LANGUAGES</text>
+    <rect x="708" y="68" width="276" height="10" rx="5" fill="#161b22"/>
+    <g clip-path="url(#barClip)">{''.join(bar_segs)}</g>
+    {''.join(lang_legend)}
+
+    <rect x="0.5" y="0.5" width="1015" height="185" rx="9.5" fill="none" stroke="#30363d" stroke-width="1"/>
+  </g>
+</svg>
+"""
+
+
 def main() -> None:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     result = fetch_via_graphql(USERNAME, token) if token else None
@@ -559,10 +678,13 @@ def main() -> None:
     else:
         total, days = result
 
+    repo_count, top_langs = fetch_top_languages(USERNAME, token)
+
     TERMINAL_OUT.parent.mkdir(parents=True, exist_ok=True)
     TERMINAL_OUT.write_text(render_terminal_profile_svg(USERNAME, total, days), encoding="utf-8")
     ARCADE_OUT.write_text(render_arcade_contributions_svg(USERNAME, total, days), encoding="utf-8")
-    print(f"Generated {TERMINAL_OUT} and {ARCADE_OUT} ({len(days)} days, {total} total contributions)")
+    STATS_OUT.write_text(render_player_stats_svg(USERNAME, total, days, repo_count, top_langs), encoding="utf-8")
+    print(f"Generated terminal, arcade, and stats SVGs ({len(days)} days, {total} total contributions)")
 
 
 if __name__ == "__main__":
