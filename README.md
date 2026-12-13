@@ -17,6 +17,9 @@
   <a href="https://www.codechef.com/users/kpr24cs131">
     <img src="https://img.shields.io/badge/CodeChef-kpr24cs131-39d353?style=for-the-badge&logo=codechef&logoColor=0d1117&labelColor=161b22" alt="CodeChef" />
   </a>
+  <a href="https://leetcode.com/u/Naveen_S18/">
+    <img src="https://img.shields.io/badge/LeetCode-Naveen__S18-26a641?style=for-the-badge&logo=leetcode&logoColor=white&labelColor=161b22" alt="LeetCode" />
+  </a>
 
 </div>
 
