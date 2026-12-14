@@ -6,7 +6,7 @@
   <br/>
 
   <a href="https://www.linkedin.com/in/naveen-s-a5bb17328">
-    <img src="https://img.shields.io/badge/LinkedIn-Naveen_S-39d353?style=for-the-badge&logo=linkedin&logoColor=0d1117&labelColor=161b22" alt="LinkedIn" />
+    <img src="https://img.shields.io/badge/LinkedIn-Naveen_S-39d353?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=161b22" alt="LinkedIn" />
   </a>
   <a href="mailto:nn9819687@gmail.com">
     <img src="https://img.shields.io/badge/Email-nn9819687%40gmail.com-26a641?style=for-the-badge&logo=gmail&logoColor=white&labelColor=161b22" alt="Email" />
@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/Repos-13-006d32?style=for-the-badge&logo=github&logoColor=white&labelColor=161b22" alt="Repositories" />
   </a>
   <a href="https://www.codechef.com/users/kpr24cs131">
-    <img src="https://img.shields.io/badge/CodeChef-kpr24cs131-39d353?style=for-the-badge&logo=codechef&logoColor=0d1117&labelColor=161b22" alt="CodeChef" />
+    <img src="https://img.shields.io/badge/CodeChef-kpr24cs131-39d353?style=for-the-badge&logo=codechef&logoColor=white&labelColor=161b22" alt="CodeChef" />
   </a>
   <a href="https://leetcode.com/u/Naveen_S18/">
     <img src="https://img.shields.io/badge/LeetCode-Naveen__S18-26a641?style=for-the-badge&logo=leetcode&logoColor=white&labelColor=161b22" alt="LeetCode" />
@@ -104,28 +104,28 @@
 
 <div align="center">
 
-  ![C](https://img.shields.io/badge/C-39d353?style=for-the-badge&logo=c&logoColor=0d1117&labelColor=161b22)
+  ![C](https://img.shields.io/badge/C-39d353?style=for-the-badge&logo=c&logoColor=white&labelColor=161b22)
   ![Python](https://img.shields.io/badge/Python-26a641?style=for-the-badge&logo=python&logoColor=white&labelColor=161b22)
   ![TypeScript](https://img.shields.io/badge/TypeScript-006d32?style=for-the-badge&logo=typescript&logoColor=white&labelColor=161b22)
-  ![JavaScript](https://img.shields.io/badge/JavaScript-39d353?style=for-the-badge&logo=javascript&logoColor=0d1117&labelColor=161b22)
+  ![JavaScript](https://img.shields.io/badge/JavaScript-39d353?style=for-the-badge&logo=javascript&logoColor=white&labelColor=161b22)
   ![Java](https://img.shields.io/badge/Java-26a641?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=161b22)
   ![SQL](https://img.shields.io/badge/SQL-006d32?style=for-the-badge&logo=postgresql&logoColor=white&labelColor=161b22)
   <br/>
-  ![React](https://img.shields.io/badge/React_19-39d353?style=for-the-badge&logo=react&logoColor=0d1117&labelColor=161b22)
+  ![React](https://img.shields.io/badge/React_19-39d353?style=for-the-badge&logo=react&logoColor=white&labelColor=161b22)
   ![Node.js](https://img.shields.io/badge/Node.js-26a641?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=161b22)
   ![Express.js](https://img.shields.io/badge/Express.js-006d32?style=for-the-badge&logo=express&logoColor=white&labelColor=161b22)
-  ![FastAPI](https://img.shields.io/badge/FastAPI-39d353?style=for-the-badge&logo=fastapi&logoColor=0d1117&labelColor=161b22)
+  ![FastAPI](https://img.shields.io/badge/FastAPI-39d353?style=for-the-badge&logo=fastapi&logoColor=white&labelColor=161b22)
   ![Flask](https://img.shields.io/badge/Flask-26a641?style=for-the-badge&logo=flask&logoColor=white&labelColor=161b22)
   ![MongoDB](https://img.shields.io/badge/MongoDB-006d32?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=161b22)
-  ![Socket.IO](https://img.shields.io/badge/Socket.IO-39d353?style=for-the-badge&logo=socketdotio&logoColor=0d1117&labelColor=161b22)
+  ![Socket.IO](https://img.shields.io/badge/Socket.IO-39d353?style=for-the-badge&logo=socketdotio&logoColor=white&labelColor=161b22)
   <br/>
   ![PyTorch](https://img.shields.io/badge/PyTorch-26a641?style=for-the-badge&logo=pytorch&logoColor=white&labelColor=161b22)
   ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-006d32?style=for-the-badge&logo=scikitlearn&logoColor=white&labelColor=161b22)
-  ![OpenCV](https://img.shields.io/badge/OpenCV-39d353?style=for-the-badge&logo=opencv&logoColor=0d1117&labelColor=161b22)
-  ![Power BI](https://img.shields.io/badge/Power_BI-26a641?style=for-the-badge&logo=powerbi&logoColor=white&labelColor=161b22)
+  ![OpenCV](https://img.shields.io/badge/OpenCV-39d353?style=for-the-badge&logo=opencv&logoColor=white&labelColor=161b22)
+  ![Chart.js](https://img.shields.io/badge/Chart.js-26a641?style=for-the-badge&logo=chartdotjs&logoColor=white&labelColor=161b22)
   ![QGIS](https://img.shields.io/badge/QGIS-006d32?style=for-the-badge&logo=qgis&logoColor=white&labelColor=161b22)
-  ![Figma](https://img.shields.io/badge/Figma-39d353?style=for-the-badge&logo=figma&logoColor=0d1117&labelColor=161b22)
-  ![MATLAB](https://img.shields.io/badge/MATLAB-26a641?style=for-the-badge&logo=mathworks&logoColor=white&labelColor=161b22)
+  ![Figma](https://img.shields.io/badge/Figma-39d353?style=for-the-badge&logo=figma&logoColor=white&labelColor=161b22)
+  ![Git](https://img.shields.io/badge/Git-26a641?style=for-the-badge&logo=git&logoColor=white&labelColor=161b22)
 
 </div>
 
