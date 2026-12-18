@@ -20,7 +20,7 @@
   <a href="https://leetcode.com/u/Naveen_S18/">
     <img src="https://img.shields.io/badge/LeetCode-Naveen__S18-26a641?style=for-the-badge&logo=leetcode&logoColor=white&labelColor=161b22" alt="LeetCode" />
   </a>
-  <a href="https://mr-naveen-s.github.io/">
+  <a href="https://mr-naveen-s.github.io/MR-Naveen-S/">
     <img src="https://img.shields.io/badge/Ask_My_AI_Bot-Live_Chat-39d353?style=for-the-badge&logo=probot&logoColor=white&labelColor=161b22" alt="Ask My AI Bot" />
   </a>
 
@@ -31,7 +31,7 @@
 ### 💬 Interactive Resume Chatbot
 
 <div align="center">
-  <a href="https://mr-naveen-s.github.io/">
+  <a href="https://mr-naveen-s.github.io/MR-Naveen-S/">
     <img src="./assets/chatbot-widget.svg" alt="Ask Naveen's AI Resume Chatbot - Click to Launch" width="100%" />
   </a>
 </div>
