@@ -113,10 +113,10 @@
 
 ---
 
-### 🧩 Skill Tree
+### 🧩 Tech Arsenal
 
 <div align="center">
-  <img src="./assets/skill-tree.svg?v=2" alt="Naveen S RPG Circuit Skill Tree" width="100%" />
+  <img src="./assets/tech-arsenal.svg" alt="Naveen S Tech Arsenal Honeycomb Grid" width="100%" />
 </div>
 
 ---
