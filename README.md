@@ -68,36 +68,36 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="https://github.com/MR-Naveen-S/KONE-ELEVATOR-PROJECT"><strong>Regenerative Supercapacitor Elevator Energy Management</strong></a><br/>
+      <a href="https://github.com/MR-Naveen-S/KONE-ELEVATOR-PROJECT"><strong>⚡ Regenerative Supercapacitor Elevator Energy Management</strong></a><br/>
       <sub><code>PyTorch</code> · <code>FastAPI</code> · <code>React</code> · <code>MATLAB</code></sub>
       <p>250 µs discrete-time PMSM elevator digital twin (IEC 61800-9-2/Simulink) with PyTorch SAC (ONNX), LightGBM quantile forecasting (P10/P50/P90), 0 safety violations, and a 10 Hz WebSocket React/TS dashboard with ReportLab PDF/CSV exports.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/MR-Naveen-S/Infosys"><strong>Security Operations &amp; Threat Risk Platform (HEALY)</strong></a><br/>
+      <a href="https://github.com/MR-Naveen-S/Infosys"><strong>🛡️ Security Operations &amp; Threat Risk Platform (HEALY)</strong></a><br/>
       <sub><code>Flask</code> · <code>React 19</code> · <code>Scikit-learn</code> · <code>MongoDB</code></sub>
       <p>Ingested 1,800+ telemetry events with MITRE ATT&amp;CK, CVE/CVSS, and IOC enrichment; deployed Isolation Forest (IF_v2) across 46 features, 5-factor risk scoring (0–100), and a React 19 + Chart.js SOC dashboard (27/27 API checks passed).</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Campity: Campus Task &amp; Verified Helper Platform</strong><br/>
+      <strong>🏫 Campity: Campus Task &amp; Verified Helper Platform</strong><br/>
       <sub><code>MongoDB</code> · <code>Express.js</code> · <code>React</code> · <code>Node.js</code> · <code>Socket.IO</code></sub>
       <p>MERN platform with JWT auth, bcryptjs, state-guarded task transitions (OPEN → IN_PROGRESS → COMPLETED/CANCELLED), 1–5 star ranked Monthly Leaderboard, and Socket.IO live sync.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="https://github.com/MR-Naveen-S/Screenshot-IntelliOrganizer"><strong>Smart Screenshot Organizer</strong></a><br/>
+      <a href="https://github.com/MR-Naveen-S/Screenshot-IntelliOrganizer"><strong>📸 Smart Screenshot Organizer</strong></a><br/>
       <sub><code>Python</code> · <code>YOLOv8</code> · <code>Tesseract OCR</code> · <code>OpenCV</code> · <code>Win32 API</code></sub>
       <p>Windows background service (Watchdog, YOLOv8, Tesseract OCR) for auto-categorization plus a <code>Ctrl+Space</code> Win32 hotkey taskbar with PDF/Word export, GrabCut background removal, and clipboard integration.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong>Covid-19 Epidemiological &amp; Vaccination Dashboard</strong><br/>
+      <strong>📊 Covid-19 Epidemiological &amp; Vaccination Dashboard</strong><br/>
       <sub><code>Power BI</code> · <code>QGIS</code> · <code>Spatial Analytics</code></sub>
       <p>Visualized vaccination and epidemiological trends across 100+ regions using Power BI DAX measures and QGIS spatial shapefiles.</p>
     </td>
     <td width="50%" valign="top">
-      <strong>Plantfix: Botanical Care UI/UX Platform</strong><br/>
+      <strong>🌿 Plantfix: Botanical Care UI/UX Platform</strong><br/>
       <sub><code>Figma</code> · <code>Interactive Prototyping</code> · <code>Usability Testing</code></sub>
       <p>15+ interactive screen mobile prototype with reusable Figma component libraries and usability-tested plant care workflows.</p>
     </td>
