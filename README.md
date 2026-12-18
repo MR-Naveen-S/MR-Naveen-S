@@ -116,7 +116,7 @@
 ### 🧩 Tech Arsenal
 
 <div align="center">
-  <img src="./assets/tech-hex-scroll.svg" alt="Naveen S Alternating Scrolling Hex Tech Arsenal" width="100%" />
+  <img src="./assets/tech-hex-scroll.svg?v=2" alt="Naveen S Alternating Scrolling Hex Tech Arsenal" width="100%" />
 </div>
 
 ---
