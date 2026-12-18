@@ -116,7 +116,7 @@
 ### 🧩 Skill Tree
 
 <div align="center">
-  <img src="./assets/skill-tree.svg" alt="Naveen S RPG Circuit Skill Tree" width="100%" />
+  <img src="./assets/skill-tree.svg?v=2" alt="Naveen S RPG Circuit Skill Tree" width="100%" />
 </div>
 
 ---
