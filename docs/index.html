@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naveen S · Interactive Profile Chatbot</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #39d353;
+      --green-mid: #26a641;
+      --green-dark: #0e4429;
+      --mono: "Cascadia Code", "Fira Code", Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0e442933 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--sans);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 880px;
+      height: calc(100vh - 40px);
+      min-height: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      padding: 14px 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      background: var(--green-dark);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 800;
+      color: var(--green);
+      font-size: 14px;
+    }
+
+    .title {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-ghost:hover {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .chips {
+      padding: 10px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      background: #0e442955;
+      color: var(--green);
+      border: 1px solid #26a64166;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-family: var(--mono);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .chip:hover {
+      background: #26a64133;
+      border-color: var(--green);
+      transform: translateY(-1px);
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      max-width: 84%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--green-dark);
+      border: 1px solid var(--green-mid);
+      color: #f0fdf4;
+    }
+
+    .msg strong { color: var(--green); }
+    .msg code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: #21262d;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #a7f3d0;
+    }
+    .msg a {
+      color: var(--green);
+      text-decoration: underline;
+    }
+
+    .composer {
+      padding: 12px 16px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+
+    .input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    .input:focus { border-color: var(--green); }
+
+    .send {
+      background: var(--green-mid);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 18px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .send:hover { background: var(--green); color: #0d1117; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="avatar">NS</div>
+        <div>
+          <div class="title">naveen@kpriet:~$ ./ask-resume-bot</div>
+          <div class="subtitle"><span class="dot"></span> Personalized AI Assistant · Resume &amp; GitHub Knowledge Base</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn-ghost" href="https://github.com/MR-Naveen-S" target="_blank" rel="noreferrer">GitHub Profile</a>
+        <button class="btn-ghost" id="clearBtn" type="button">Reset Chat</button>
+      </div>
+    </header>
+
+    <div class="chips" id="chips">
+      <button class="chip" data-q="Tell me about Naveen">Summary</button>
+      <button class="chip" data-q="What is your experience and internships?">Experience</button>
+      <button class="chip" data-q="Show all your projects">Projects</button>
+      <button class="chip" data-q="Tell me about your patents">Patents</button>
+      <button class="chip" data-q="What are your technical skills?">Skills</button>
+      <button class="chip" data-q="What is your education and CGPA?">Education</button>
+      <button class="chip" data-q="Certifications and leadership">Achievements</button>
+      <button class="chip" data-q="How can I contact you?">Contact &amp; Links</button>
+    </div>
+
+    <main class="messages" id="messages"></main>
+
+    <form class="composer" id="form">
+      <input class="input" id="input" type="text" placeholder="Ask about Naveen's CGPA, Infosys SOC internship, patents, Elevator Safe RL, skills..." autocomplete="off" />
+      <button class="send" type="submit">SEND</button>
+    </form>
+  </div>
+
+  <script>
+    const KB = [
+      {
+        keys: ["summary", "about", "who", "naveen", "intro", "profile", "hello", "hi", "hey"],
+        answer:
+          "<strong>Naveen S</strong> is a B.E. Computer Science &amp; Engineering student (2024–2028) at <strong>KPR Institute of Engineering and Technology</strong>, Coimbatore, with a <strong>9.1 CGPA</strong>.\n\n" +
+          "He specializes in full-stack web development (<strong>MERN, FastAPI, React 19</strong>), <strong>AI-driven security analytics</strong>, <strong>safe reinforcement learning</strong>, <strong>computer vision</strong>, and <strong>Level 1 industrial automation</strong>.\n" +
+          "He is also a <strong>co-inventor on 2 published Indian patent applications</strong> and an elected club Office Bearer."
+      },
+      {
+        keys: ["experience", "intern", "internship", "infosys", "springboard", "novitech", "starlit", "work", "job"],
+        answer:
+          "<strong>Experience &amp; Internships:</strong>\n\n" +
+          "1) <strong>Infosys Springboard – Internship 7.0 (Batch 2)</strong> · <em>Remote (Jul 15, 2026 – Sep 20, 2026)</em>\n" +
+          "• Project Intern – AI-Driven Security Operations &amp; Threat Risk Platform (<strong>HEALY</strong>)\n" +
+          "• Modular <code>Flask/MongoDB</code> backend + <code>React 19</code> frontend (27/27 REST API checks passed)\n" +
+          "• Ingested 1,800+ events with MITRE ATT&amp;CK, CVE/CVSS, IOC feeds, Isolation Forest (IF_v2, 46 features) + XAI &amp; 5-factor risk engine\n\n" +
+          "2) <strong>NoviTech R&amp;D Private Limited</strong> · <em>Remote (Sep 05, 2025 – Sep 29, 2025)</em>\n" +
+          "• Data Analytics Trainee – 21 Days MasterClass in <code>Power BI</code>, DAX, Power Query ETL, KPI &amp; spatial dashboards\n\n" +
+          "3) <strong>Starlit Steel Building Solutions</strong> · <em>Gopichettipalayam, TN (Dec 26, 2024 – Jan 26, 2025)</em>\n" +
+          "• Intern – Industrial Automation Project: deployed a <strong>Level 1 Automation Gate Entry System</strong> cutting entry time by <strong>40%</strong> with <strong>100% data accuracy</strong>."
+      },
+      {
+        keys: ["elevator", "supercapacitor", "kone", "rl", "reinforcement", "digital twin", "sac", "onnx", "lightgbm"],
+        answer:
+          "<strong>Regenerative Supercapacitor Elevator Energy Management</strong>\n" +
+          "Stack: <code>PyTorch</code> · <code>FastAPI</code> · <code>React</code> · <code>MATLAB/Simulink</code> · <code>ONNX</code> · <code>LightGBM</code>\n\n" +
+          "• Built a 250 µs discrete-time PMSM elevator digital twin (560 V DC link, 15 F/200 V supercapacitor, IEC 61800-9-2/Simulink).\n" +
+          "• Trained a PyTorch SAC policy (ONNX) with LightGBM quantile forecasting (P10/P50/P90), achieving <strong>0 safety violations</strong>.\n" +
+          "• Built a 10 Hz WebSocket FastAPI + React/TS dashboard with 60 FPS power-flow schematic, interactive COP, and ReportLab PDF/CSV exports.\n" +
+          "Repo: <a href=\"https://github.com/MR-Naveen-S/KONE-ELEVATOR-PROJECT\" target=\"_blank\">KONE-ELEVATOR-PROJECT</a>"
+      },
+      {
+        keys: ["healy", "soc", "security", "threat", "risk", "isolation forest", "mitre", "cve"],
+        answer:
+          "<strong>Security Operations &amp; Threat Risk Platform (HEALY)</strong>\n" +
+          "Stack: <code>Flask</code> · <code>React 19</code> · <code>Scikit-learn</code> · <code>MongoDB</code> · <code>Chart.js</code>\n\n" +
+          "• Ingested 1,800+ telemetry events enriched with MITRE ATT&amp;CK, CVE/CVSS, and IOC intelligence.\n" +
+          "• Deployed Isolation Forest (IF_v2) across 46 engineered features with XAI attributions and a 5-factor risk engine (0–100).\n" +
+          "• React 19 + Chart.js SOC dashboard (7×24 heatmap, risk timelines, triage workbenches) backed by Flask/MongoDB (27/27 API checks passed).\n" +
+          "Repo: <a href=\"https://github.com/MR-Naveen-S/Infosys\" target=\"_blank\">MR-Naveen-S/Infosys</a>"
+      },
+      {
+        keys: ["campity", "campus", "mern", "socket", "helper", "leaderboard"],
+        answer:
+          "<strong>Campity: Campus Task &amp; Verified Helper Platform</strong>\n" +
+          "Stack: <code>MongoDB</code> · <code>Express.js</code> · <code>React</code> · <code>Node.js</code> · <code>Socket.IO</code>\n\n" +
+          "• Full-stack MERN app with JWT auth, bcryptjs hashing, and state-guarded task transitions (<code>OPEN → IN_PROGRESS → COMPLETED/CANCELLED</code>).\n" +
+          "• Features conditional contact reveal, 1–5 star ranked Monthly Leaderboard, and real-time Socket.IO sync."
+      },
+      {
+        keys: ["screenshot", "organizer", "intelliorganizer", "yolo", "yolov8", "ocr", "tesseract", "win32", "hotkey"],
+        answer:
+          "<strong>Smart Screenshot Organizer</strong>\n" +
+          "Stack: <code>Python</code> · <code>YOLOv8</code> · <code>Tesseract OCR</code> · <code>OpenCV</code> · <code>Win32 API</code>\n\n" +
+          "• Windows background service (Watchdog, YOLOv8, Tesseract OCR) that auto-classifies screenshots into hierarchical folders.\n" +
+          "• Global <code>Ctrl+Space</code> Win32 hotkey taskbar with one-click PDF/Word (.docx) export, GrabCut background removal, crop/resize, and Windows clipboard integration.\n" +
+          "Repo: <a href=\"https://github.com/MR-Naveen-S/Screenshot-IntelliOrganizer\" target=\"_blank\">Screenshot-IntelliOrganizer</a>"
+      },
+      {
+        keys: ["covid", "qgis", "power bi", "dashboard", "plantfix", "figma", "botanical", "projects", "project", "built"],
+        answer:
+          "<strong>Key Projects:</strong>\n\n" +
+          "• <strong>Regenerative Supercapacitor Elevator Energy Management</strong> (<code>PyTorch, FastAPI, React, MATLAB</code>)\n" +
+          "• <strong>Security Operations &amp; Threat Risk Platform (HEALY)</strong> (<code>Flask, React 19, Scikit-learn, MongoDB</code>)\n" +
+          "• <strong>Campity: Campus Task &amp; Verified Helper Platform</strong> (<code>MERN, Socket.IO</code>)\n" +
+          "• <strong>Smart Screenshot Organizer</strong> (<code>Python, YOLOv8, Tesseract OCR, OpenCV, Win32 API</code>)\n" +
+          "• <strong>Covid-19 Epidemiological &amp; Vaccination Dashboard</strong> (<code>Power BI, QGIS</code> — 100+ regions)\n" +
+          "• <strong>Plantfix: Botanical Care UI/UX Platform</strong> (<code>Figma</code> — 15+ interactive screens)\n\n" +
+          "Ask me about any specific project (e.g., <em>\"Tell me about HEALY\"</em> or <em>\"Elevator project\"</em>) for full details!"
+      },
+      {
+        keys: ["patent", "patents", "inventor", "invention", "202541109429", "202541032512", "iv monitoring"],
+        answer:
+          "<strong>Published Indian Patents (Co-Inventor):</strong>\n\n" +
+          "1) <strong>Smart Campus Assistance and Task Management Framework</strong>\n" +
+          "• App. No. <code>202541109429 A</code> · Published: Nov 28, 2025\n" +
+          "• Raspberry Pi 5-hosted microtask platform (Campity) using a Python priority engine, Flask backend, SQLite, and Bcrypt auth.\n\n" +
+          "2) <strong>IV Monitoring System with Wireless Alerts, Real-Time Level Detection &amp; Cutoff</strong>\n" +
+          "• App. No. <code>202541032512 A</code> · Published: Apr 25, 2025\n" +
+          "• Automated IV fluid monitoring with wireless alerts, voice-guided notifications, and a servo-actuated saline tube cutoff mechanism."
+      },
+      {
+        keys: ["skill", "skills", "tech", "stack", "languages", "python", "react", "pytorch", "tools"],
+        answer:
+          "<strong>Technical Skills:</strong>\n\n" +
+          "• <strong>Languages:</strong> C (Proficient), Python, Java, TypeScript, JavaScript, SQL (PostgreSQL, MySQL, SQLite)\n" +
+          "• <strong>Web &amp; Backend:</strong> React 19, Node.js, Express.js, FastAPI, Flask, MongoDB, Socket.IO, WebSockets, JWT, HTML5/CSS3\n" +
+          "• <strong>AI, ML &amp; Vision:</strong> PyTorch, Scikit-learn, LightGBM, Gymnasium, ONNX, Isolation Forest, YOLOv8, Tesseract OCR, OpenCV\n" +
+          "• <strong>Data &amp; Tools:</strong> Power BI, QGIS, Tableau, Chart.js, MATLAB/Simulink, Figma, Git/GitHub, Win32 API, ReportLab\n" +
+          "• <strong>Competencies:</strong> Industrial Automation, Digital Twin Modeling, Safe RL, REST API Architecture, Technical Leadership"
+      },
+      {
+        keys: ["education", "college", "kpriet", "cgpa", "school", "hsc", "sslc", "marks", "degree", "grade"],
+        answer:
+          "<strong>Education:</strong>\n\n" +
+          "• <strong>KPR Institute of Engineering and Technology</strong> (Coimbatore, TN · 2024–2028)\n" +
+          "  B.E. Computer Science and Engineering · <strong>CGPA: 9.1</strong> (Top performance tier of the 2028 cohort)\n" +
+          "• <strong>P.D.R.V. Matric. Higher Secondary School</strong> (Dharmapuri, TN)\n" +
+          "  HSC (Class XII): <strong>95%</strong> | SSLC (Class X): <strong>93.3%</strong>"
+      },
+      {
+        keys: ["cert", "certification", "nptel", "ccna", "yrc", "office bearer", "achievement", "leadership", "club"],
+        answer:
+          "<strong>Certifications &amp; Leadership:</strong>\n\n" +
+          "• <strong>NPTEL Industry 4.0:</strong> Elite grading\n" +
+          "• <strong>Technical Leadership:</strong> Elected Office Bearer for 2 major college clubs\n" +
+          "• <strong>Community Impact:</strong> YRC Volunteer impacting 200+ local beneficiaries\n" +
+          "• <strong>Credentials:</strong> CCNA (Module 1), MATLAB App Building, Infosys Springboard, 21 Days Power BI MasterClass"
+      },
+      {
+        keys: ["contact", "email", "mail", "linkedin", "github", "leetcode", "codechef", "phone", "hire", "reach"],
+        answer:
+          "<strong>Contact &amp; Coding Profiles:</strong>\n\n" +
+          "• <strong>Email:</strong> <a href=\"mailto:nn9819687@gmail.com\">nn9819687@gmail.com</a>\n" +
+          "• <strong>Location:</strong> Sulur, Tamil Nadu, India\n" +
+          "• <strong>GitHub:</strong> <a href=\"https://github.com/MR-Naveen-S\" target=\"_blank\">github.com/MR-Naveen-S</a>\n" +
+          "• <strong>LinkedIn:</strong> <a href=\"https://www.linkedin.com/in/naveen-s-a5bb17328\" target=\"_blank\">linkedin.com/in/naveen-s-a5bb17328</a>\n" +
+          "• <strong>LeetCode:</strong> <a href=\"https://leetcode.com/u/Naveen_S18/\" target=\"_blank\">leetcode.com/u/Naveen_S18</a>\n" +
+          "• <strong>CodeChef:</strong> <a href=\"https://www.codechef.com/users/kpr24cs131\" target=\"_blank\">codechef.com/users/kpr24cs131</a>"
+      }
+    ];
+
+    const messagesEl = document.getElementById("messages");
+    const formEl = document.getElementById("form");
+    const inputEl = document.getElementById("input");
+
+    function addMsg(html, who) {
+      const div = document.createElement("div");
+      div.className = "msg " + who;
+      div.innerHTML = html;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function findAnswer(query) {
+      const q = query.toLowerCase();
+      let best = null;
+      let bestScore = 0;
+      for (const item of KB) {
+        let score = 0;
+        for (const k of item.keys) {
+          if (q.includes(k)) score += k.length > 4 ? 2 : 1;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = item;
+        }
+      }
+      if (best) return best.answer;
+      return (
+        "I can answer questions about <strong>Naveen S</strong>'s:\n" +
+        "• <strong>Experience</strong> (Infosys Springboard SOC, NoviTech Power BI, Starlit Steel)\n" +
+        "• <strong>Projects</strong> (Elevator Safe RL, HEALY SOC, Campity, Smart Screenshot Organizer, Covid-19 Dashboard, Plantfix)\n" +
+        "• <strong>Published Patents</strong> (Campity &amp; IV Monitoring System)\n" +
+        "• <strong>Skills, Education (9.1 CGPA), Certifications, &amp; Contact Links</strong>\n\n" +
+        "Try clicking a quick prompt above or asking a specific question!"
+      );
+    }
+
+    function handleQuery(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      addMsg(trimmed.replace(/</g, "&lt;"), "user");
+      setTimeout(() => addMsg(findAnswer(trimmed), "bot"), 160);
+    }
+
+    function initChat() {
+      messagesEl.innerHTML = "";
+      addMsg(
+        "Hi! I'm <strong>Naveen's AI Resume Assistant</strong>.\n" +
+        "Ask me anything about his <strong>9.1 CGPA</strong>, <strong>Infosys Springboard AI SOC internship</strong>, <strong>2 published Indian patents</strong>, <strong>projects</strong>, or <strong>tech stack</strong>.",
+        "bot"
+      );
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleQuery(inputEl.value);
+      inputEl.value = "";
+    });
+
+    document.getElementById("chips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (btn) handleQuery(btn.dataset.q);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", initChat);
+    initChat();
+  </script>
+</body>
+</html>
