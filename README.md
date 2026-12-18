@@ -116,41 +116,8 @@
 ### 🧩 Skill Tree
 
 <div align="center">
-
-  ![C](https://img.shields.io/badge/C-39d353?style=for-the-badge&logo=c&logoColor=white&labelColor=161b22)
-  ![Python](https://img.shields.io/badge/Python-26a641?style=for-the-badge&logo=python&logoColor=white&labelColor=161b22)
-  ![TypeScript](https://img.shields.io/badge/TypeScript-006d32?style=for-the-badge&logo=typescript&logoColor=white&labelColor=161b22)
-  ![JavaScript](https://img.shields.io/badge/JavaScript-39d353?style=for-the-badge&logo=javascript&logoColor=white&labelColor=161b22)
-  ![Java](https://img.shields.io/badge/Java-26a641?style=for-the-badge&logo=openjdk&logoColor=white&labelColor=161b22)
-  ![SQL](https://img.shields.io/badge/SQL-006d32?style=for-the-badge&logo=postgresql&logoColor=white&labelColor=161b22)
-  <br/>
-  ![React](https://img.shields.io/badge/React_19-39d353?style=for-the-badge&logo=react&logoColor=white&labelColor=161b22)
-  ![Node.js](https://img.shields.io/badge/Node.js-26a641?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=161b22)
-  ![Express.js](https://img.shields.io/badge/Express.js-006d32?style=for-the-badge&logo=express&logoColor=white&labelColor=161b22)
-  ![FastAPI](https://img.shields.io/badge/FastAPI-39d353?style=for-the-badge&logo=fastapi&logoColor=white&labelColor=161b22)
-  ![Flask](https://img.shields.io/badge/Flask-26a641?style=for-the-badge&logo=flask&logoColor=white&labelColor=161b22)
-  ![MongoDB](https://img.shields.io/badge/MongoDB-006d32?style=for-the-badge&logo=mongodb&logoColor=white&labelColor=161b22)
-  ![Socket.IO](https://img.shields.io/badge/Socket.IO-39d353?style=for-the-badge&logo=socketdotio&logoColor=white&labelColor=161b22)
-  <br/>
-  ![PyTorch](https://img.shields.io/badge/PyTorch-26a641?style=for-the-badge&logo=pytorch&logoColor=white&labelColor=161b22)
-  ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-006d32?style=for-the-badge&logo=scikitlearn&logoColor=white&labelColor=161b22)
-  ![OpenCV](https://img.shields.io/badge/OpenCV-39d353?style=for-the-badge&logo=opencv&logoColor=white&labelColor=161b22)
-  ![Chart.js](https://img.shields.io/badge/Chart.js-26a641?style=for-the-badge&logo=chartdotjs&logoColor=white&labelColor=161b22)
-  ![QGIS](https://img.shields.io/badge/QGIS-006d32?style=for-the-badge&logo=qgis&logoColor=white&labelColor=161b22)
-  ![Figma](https://img.shields.io/badge/Figma-39d353?style=for-the-badge&logo=figma&logoColor=white&labelColor=161b22)
-  ![Git](https://img.shields.io/badge/Git-26a641?style=for-the-badge&logo=git&logoColor=white&labelColor=161b22)
-
+  <img src="./assets/skill-tree.svg" alt="Naveen S RPG Circuit Skill Tree" width="100%" />
 </div>
-
-<br/>
-
-| Category | Technologies |
-| :--- | :--- |
-| **Languages** | C (Proficient), Python, Java, TypeScript, JavaScript, SQL (PostgreSQL, MySQL, SQLite) |
-| **Web & Backend** | React 19, Node.js, Express.js, FastAPI, Flask, MongoDB, Socket.IO, WebSockets, JWT, HTML5/CSS3 |
-| **AI, ML & Vision** | PyTorch, Scikit-learn, LightGBM, Gymnasium, ONNX, Isolation Forest, YOLOv8, Tesseract OCR, OpenCV |
-| **Data & Tools** | Power BI, QGIS, Tableau, Chart.js, MATLAB/Simulink, Figma, Git/GitHub, Win32 API, ReportLab |
-| **Competencies** | Industrial Automation, Digital Twin Modeling, Safe RL, REST API Architecture, Technical Leadership |
 
 ---
 
