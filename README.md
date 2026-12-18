@@ -30,8 +30,11 @@
 
 ### 💬 Interactive Resume Chatbot
 
-> GitHub profile READMEs don't allow live JavaScript, so I hosted my personalized **GitHub-Green Terminal Chatbot** on GitHub Pages — trained on my full resume, internships, projects, skills, and published patents:  
-> 👉 **[Launch `naveen@kpriet` AI Chatbot →](https://mr-naveen-s.github.io/)**
+<div align="center">
+  <a href="https://mr-naveen-s.github.io/">
+    <img src="./assets/chatbot-widget.svg" alt="Ask Naveen's AI Resume Chatbot - Click to Launch" width="100%" />
+  </a>
+</div>
 
 ---
 

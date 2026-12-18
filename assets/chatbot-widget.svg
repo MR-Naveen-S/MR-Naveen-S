@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1016 290" width="1016" height="290" role="img" aria-label="Naveen S Interactive Resume Chatbot Preview - Click to Chat">
+  <defs>
+    <clipPath id="botClip">
+      <rect x="0" y="0" width="1016" height="290" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .q1 { animation: show1 12s ease-in-out infinite; }
+    .a1 { animation: show2 12s ease-in-out infinite; }
+    .q2 { animation: show3 12s ease-in-out infinite; }
+    .a2 { animation: show4 12s ease-in-out infinite; }
+    .cursor { animation: blink 0.9s steps(2, start) infinite; }
+
+    @keyframes show1 {
+      0%, 4% { opacity: 0; transform: translateY(6px); }
+      10%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; }
+    }
+    @keyframes show2 {
+      0%, 14% { opacity: 0; transform: translateY(6px); }
+      20%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; }
+    }
+    @keyframes show3 {
+      0%, 38% { opacity: 0; transform: translateY(6px); }
+      44%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; }
+    }
+    @keyframes show4 {
+      0%, 50% { opacity: 0; transform: translateY(6px); }
+      56%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; }
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+  </style>
+
+  <g clip-path="url(#botClip)">
+    <rect width="1016" height="290" fill="#0d1117"/>
+
+    <!-- Top Bar -->
+    <rect width="1016" height="44" fill="#161b22"/>
+    <line x1="0" y1="44" x2="1016" y2="44" stroke="#30363d" stroke-width="1"/>
+    <circle cx="24" cy="22" r="5" fill="#39d353"/>
+    <text x="38" y="26" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#e6edf3">naveen@kpriet:~$ ./ask-resume-bot</text>
+    <rect x="826" y="10" width="170" height="24" rx="12" fill="#0e4429" stroke="#39d353" stroke-width="1"/>
+    <text x="911" y="26" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" font-weight="700" fill="#39d353">CLICK TO CHAT LIVE →</text>
+
+    <!-- Chat Bubble 1 (User) -->
+    <g class="q1">
+      <rect x="590" y="60" width="402" height="32" rx="10" fill="#0e4429" stroke="#26a641" stroke-width="1"/>
+      <text x="606" y="81" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#f0fdf4">Tell me about Naveen's experience &amp; patents</text>
+    </g>
+
+    <!-- Chat Bubble 1 (Bot) -->
+    <g class="a1">
+      <rect x="24" y="102" width="760" height="54" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+      <rect x="24" y="102" width="3" height="54" rx="1.5" fill="#39d353"/>
+      <text x="40" y="124" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#e6edf3">
+        <tspan fill="#39d353" font-weight="700">9.1 CGPA</tspan> @ KPRIET · <tspan fill="#39d353" font-weight="700">Infosys Springboard</tspan> AI SOC Intern (HEALY, 27/27 APIs) · <tspan fill="#39d353" font-weight="700">NoviTech</tspan> · <tspan fill="#39d353" font-weight="700">Starlit Steel</tspan>
+      </text>
+      <text x="40" y="145" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#8b949e">
+        Co-inventor on <tspan fill="#e6edf3" font-weight="600">2 Published Indian Patents</tspan> (202541109429 A &amp; 202541032512 A)
+      </text>
+    </g>
+
+    <!-- Chat Bubble 2 (User) -->
+    <g class="q2">
+      <rect x="690" y="166" width="302" height="32" rx="10" fill="#0e4429" stroke="#26a641" stroke-width="1"/>
+      <text x="706" y="187" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#f0fdf4">What are his top AI &amp; full-stack projects?</text>
+    </g>
+
+    <!-- Chat Bubble 2 (Bot) -->
+    <g class="a2">
+      <rect x="24" y="206" width="760" height="34" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+      <rect x="24" y="206" width="3" height="34" rx="1.5" fill="#39d353"/>
+      <text x="40" y="228" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#e6edf3">
+        <tspan fill="#39d353" font-weight="700">Elevator Safe RL</tspan> (PyTorch/FastAPI) · <tspan fill="#39d353" font-weight="700">HEALY SOC</tspan> (Flask/React 19) · <tspan fill="#39d353" font-weight="700">Campity</tspan> (MERN) · <tspan fill="#39d353" font-weight="700">Smart Screenshot</tspan> (YOLOv8)
+      </text>
+    </g>
+
+    <!-- Simulated Input Bar -->
+    <rect x="24" y="250" width="874" height="30" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+    <text x="38" y="269" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Ask about skills, CGPA, patents, or internships...</text>
+    <rect class="cursor" x="392" y="258" width="7" height="14" fill="#39d353"/>
+
+    <rect x="908" y="250" width="84" height="30" rx="8" fill="#26a641"/>
+    <text x="950" y="269" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" font-weight="700" fill="#ffffff">ASK BOT</text>
+
+    <rect x="0.5" y="0.5" width="1015" height="289" rx="11.5" fill="none" stroke="#30363d" stroke-width="1"/>
+  </g>
+</svg>
