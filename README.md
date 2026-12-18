@@ -116,7 +116,7 @@
 ### 🧩 Tech Arsenal
 
 <div align="center">
-  <img src="./assets/tech-arsenal.svg" alt="Naveen S Tech Arsenal Honeycomb Grid" width="100%" />
+  <img src="./assets/tech-arsenal.svg?v=2" alt="Naveen S Scrolling Tech Arsenal" width="100%" />
 </div>
 
 ---
