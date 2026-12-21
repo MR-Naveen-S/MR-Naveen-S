@@ -658,7 +658,7 @@ def render_player_stats_svg(
     <text x="32" y="88" font-family="'Cascadia Code', 'Consolas', monospace" font-size="36" font-weight="800" fill="#e6edf3">{total}</text>
     <text x="32" y="120" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Active Days: <tspan fill="#e6edf3">{active_days}</tspan></text>
     <text x="32" y="142" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Peak Day: <tspan fill="#39d353">{best_day.count} commits</tspan> ({best_day.date})</text>
-    <text x="32" y="164" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Public Repos: <tspan fill="#e6edf3">{repo_count}</tspan></text>
+    <text x="32" y="164" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Public Repos: <tspan fill="#e6edf3">{repo_count}</tspan> · <a href="https://github.com/{username}?tab=repositories&amp;type=private" target="_blank"><tspan fill="#39d353" text-decoration="underline">Private Repos →</tspan></a></text>
 
     <line x1="342" y1="22" x2="342" y2="164" stroke="#30363d" stroke-width="1"/>
 

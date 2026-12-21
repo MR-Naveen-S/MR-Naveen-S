@@ -14,6 +14,9 @@
   <a href="https://github.com/MR-Naveen-S?tab=repositories">
     <img src="https://img.shields.io/badge/Repos-13-006d32?style=for-the-badge&logo=github&logoColor=white&labelColor=161b22" alt="Repositories" />
   </a>
+  <a href="https://github.com/MR-Naveen-S?tab=repositories&type=private">
+    <img src="https://img.shields.io/badge/Private_Repos-Access-0e4429?style=for-the-badge&logo=github&logoColor=white&labelColor=161b22" alt="Private Repositories" />
+  </a>
   <a href="https://www.codechef.com/users/kpr24cs131">
     <img src="https://img.shields.io/badge/CodeChef-kpr24cs131-39d353?style=for-the-badge&logo=codechef&logoColor=white&labelColor=161b22" alt="CodeChef" />
   </a>
@@ -134,4 +137,6 @@
 
 <div align="center">
   <img src="./assets/player-stats.svg" alt="Live GitHub Stats and Streak" width="100%" />
+  <br/>
+  <sub>🔗 <a href="https://github.com/MR-Naveen-S?tab=repositories">Public Repos</a> · 🔒 <a href="https://github.com/MR-Naveen-S?tab=repositories&type=private">Private Repos</a></sub>
 </div>
