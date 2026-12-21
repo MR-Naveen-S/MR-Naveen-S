@@ -12,10 +12,10 @@
 
     <!-- Panel 1: Contributions & Active Days -->
     <text x="32" y="38" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#39d353">CONTRIBUTIONS (365D)</text>
-    <text x="32" y="88" font-family="'Cascadia Code', 'Consolas', monospace" font-size="36" font-weight="800" fill="#e6edf3">231</text>
+    <text x="32" y="88" font-family="'Cascadia Code', 'Consolas', monospace" font-size="36" font-weight="800" fill="#e6edf3">233</text>
     <text x="32" y="120" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Active Days: <tspan fill="#e6edf3">45</tspan></text>
     <text x="32" y="142" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Peak Day: <tspan fill="#39d353">32 commits</tspan> (2026-12-12)</text>
-    <text x="32" y="164" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Public Repos: <tspan fill="#e6edf3">15</tspan></text>
+    <text x="32" y="164" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Public Repos: <tspan fill="#e6edf3">13</tspan></text>
 
     <line x1="342" y1="22" x2="342" y2="164" stroke="#30363d" stroke-width="1"/>
 
@@ -31,8 +31,8 @@
     <!-- Panel 3: Top Languages -->
     <text x="708" y="38" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#39d353">TOP LANGUAGES</text>
     <rect x="708" y="68" width="276" height="10" rx="5" fill="#161b22"/>
-    <g clip-path="url(#barClip)"><rect x="708.0" y="68" width="127.4" height="10" fill="#39d353"/><rect x="835.4" y="68" width="106.2" height="10" fill="#26a641"/><rect x="941.5" y="68" width="42.5" height="10" fill="#006d32"/></g>
-    <circle cx="713.0" cy="100.0" r="4.5" fill="#39d353"/><text x="723.0" y="104" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" fill="#e6edf3">Python <tspan fill="#8b949e">46%</tspan></text><circle cx="855.0" cy="100.0" r="4.5" fill="#26a641"/><text x="865.0" y="104" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" fill="#e6edf3">JavaScript <tspan fill="#8b949e">38%</tspan></text><circle cx="713.0" cy="124.0" r="4.5" fill="#006d32"/><text x="723.0" y="128" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" fill="#e6edf3">HTML <tspan fill="#8b949e">15%</tspan></text>
+    <g clip-path="url(#barClip)"><rect x="708.0" y="68" width="153.5" height="10" fill="#39d353"/><rect x="861.5" y="68" width="61.3" height="10" fill="#26a641"/><rect x="922.7" y="68" width="61.3" height="10" fill="#006d32"/></g>
+    <circle cx="713.0" cy="100.0" r="4.5" fill="#39d353"/><text x="723.0" y="104" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" fill="#e6edf3">Python <tspan fill="#8b949e">56%</tspan></text><circle cx="855.0" cy="100.0" r="4.5" fill="#26a641"/><text x="865.0" y="104" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" fill="#e6edf3">JavaScript <tspan fill="#8b949e">22%</tspan></text><circle cx="713.0" cy="124.0" r="4.5" fill="#006d32"/><text x="723.0" y="128" font-family="'Cascadia Code', 'Consolas', monospace" font-size="11.5" fill="#e6edf3">HTML <tspan fill="#8b949e">22%</tspan></text>
 
     <rect x="0.5" y="0.5" width="1015" height="185" rx="9.5" fill="none" stroke="#30363d" stroke-width="1"/>
   </g>

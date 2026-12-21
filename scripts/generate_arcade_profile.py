@@ -182,7 +182,9 @@ def fetch_avatar_ascii(username: str, cols: int = 44, rows: int = 24) -> list[li
     return grid
 
 
-def render_terminal_profile_svg(username: str, total: int, days: list[ContributionDay]) -> str:
+def render_terminal_profile_svg(
+    username: str, total: int, days: list[ContributionDay], repo_count: int
+) -> str:
     """Render a neofetch-style GitHub-green terminal profile SVG with ASCII portrait."""
     ascii_grid = fetch_avatar_ascii(username, cols=44, rows=24)
     active_days = sum(1 for d in days if d.count > 0)
@@ -227,7 +229,7 @@ def render_terminal_profile_svg(username: str, total: int, days: list[Contributi
         ("LinkedIn", "linkedin.com/in/naveen-s-a5bb17328"),
         ("CodeChef", "codechef.com/users/kpr24cs131"),
         ("LeetCode", "leetcode.com/u/Naveen_S18"),
-        ("GitHub", f"13 Repos · {total} Contribs · Peak {best_day.count}/day ({active_days}d)"),
+        ("GitHub", f"{repo_count} Repos · {total} Contribs · Peak {best_day.count}/day ({active_days}d)"),
     ]
 
     spec_lines: list[str] = [
@@ -681,6 +683,45 @@ def render_player_stats_svg(
 """
 
 
+def verify_all_svgs(total: int, active_days: int, peak_count: int, repo_count: int) -> None:
+    """Validate XML structure and live metrics across all profile SVGs."""
+    import xml.etree.ElementTree as ET
+
+    required_svgs = [
+        TERMINAL_OUT,
+        ARCADE_OUT,
+        STATS_OUT,
+        ROOT_DIR / "assets" / "tech-hex-color.svg",
+        ROOT_DIR / "assets" / "chatbot-widget.svg",
+    ]
+    for path in required_svgs:
+        if not path.exists():
+            raise FileNotFoundError(f"Missing SVG: {path}")
+        root = ET.parse(path).getroot()
+        if not root.tag.endswith("svg") or not root.attrib.get("viewBox"):
+            raise ValueError(f"Invalid SVG root/viewBox in {path}")
+
+    stats_text = STATS_OUT.read_text(encoding="utf-8")
+    for expected in (str(total), str(active_days), str(peak_count), str(repo_count)):
+        if expected not in stats_text:
+            raise ValueError(f"Expected metric {expected} missing in {STATS_OUT}")
+
+
+def sync_readme_repo_badge(repo_count: int) -> None:
+    """Keep the Repos-<N> badge in README.md synchronized with live repo_count."""
+    readme_path = ROOT_DIR / "README.md"
+    if not readme_path.exists():
+        return
+    content = readme_path.read_text(encoding="utf-8")
+    updated = re.sub(
+        r"(img\.shields\.io/badge/Repos-)\d+(-006d32)",
+        rf"\g<1>{repo_count}\g<2>",
+        content,
+    )
+    if updated != content:
+        readme_path.write_text(updated, encoding="utf-8")
+
+
 def main() -> None:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     result = fetch_via_graphql(USERNAME, token) if token else None
@@ -690,12 +731,22 @@ def main() -> None:
         total, days = result
 
     repo_count, top_langs = fetch_top_languages(USERNAME, token)
+    _, _, active_days, best_day = compute_streaks(days)
 
     TERMINAL_OUT.parent.mkdir(parents=True, exist_ok=True)
-    TERMINAL_OUT.write_text(render_terminal_profile_svg(USERNAME, total, days), encoding="utf-8")
+    TERMINAL_OUT.write_text(
+        render_terminal_profile_svg(USERNAME, total, days, repo_count), encoding="utf-8"
+    )
     ARCADE_OUT.write_text(render_arcade_contributions_svg(USERNAME, total, days), encoding="utf-8")
-    STATS_OUT.write_text(render_player_stats_svg(USERNAME, total, days, repo_count, top_langs), encoding="utf-8")
-    print(f"Generated terminal, arcade, and stats SVGs ({len(days)} days, {total} total contributions)")
+    STATS_OUT.write_text(
+        render_player_stats_svg(USERNAME, total, days, repo_count, top_langs), encoding="utf-8"
+    )
+    sync_readme_repo_badge(repo_count)
+    verify_all_svgs(total, active_days, best_day.count, repo_count)
+    print(
+        f"Generated & verified all 5 SVGs "
+        f"({len(days)} days, {total} contribs, {active_days} active, peak {best_day.count}, {repo_count} repos)"
+    )
 
 
 if __name__ == "__main__":
