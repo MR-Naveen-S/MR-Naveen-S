@@ -141,11 +141,22 @@ def fetch_via_public_page(username: str) -> tuple[int, list[ContributionDay]]:
 
 
 def fetch_avatar_ascii(username: str, cols: int = 44, rows: int = 24) -> list[list[tuple[str, str]]]:
-    """Convert the user's GitHub avatar into colored GitHub-green ASCII art."""
+    """Convert the user's GitHub avatar into colored GitHub-green ASCII art (with local cache fallback)."""
+    cache_path = ROOT_DIR / "assets" / "avatar-cache.png"
     url = f"https://github.com/{username}.png?size=200"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        img_bytes = resp.read()
+    img_bytes: bytes | None = None
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            img_bytes = resp.read()
+        cache_path.write_bytes(img_bytes)
+    except Exception as exc:
+        if cache_path.exists():
+            print(f"Avatar fetch failed ({exc}), using cached {cache_path}")
+            img_bytes = cache_path.read_bytes()
+        else:
+            print(f"Avatar fetch failed ({exc}), using fallback ASCII grid")
+            return [[("#" if (x + y) % 3 == 0 else ".", "#26a641" if (x + y) % 2 == 0 else "#0e4429") for x in range(cols)] for y in range(rows)]
 
     img = Image.open(io.BytesIO(img_bytes)).convert("L").resize((cols, rows))
     ramp = " .:-=+*#%@"
