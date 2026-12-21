@@ -12,7 +12,7 @@
 
     <!-- Panel 1: Contributions & Active Days -->
     <text x="32" y="38" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#39d353">CONTRIBUTIONS (365D)</text>
-    <text x="32" y="88" font-family="'Cascadia Code', 'Consolas', monospace" font-size="36" font-weight="800" fill="#e6edf3">224</text>
+    <text x="32" y="88" font-family="'Cascadia Code', 'Consolas', monospace" font-size="36" font-weight="800" fill="#e6edf3">221</text>
     <text x="32" y="120" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Active Days: <tspan fill="#e6edf3">44</tspan></text>
     <text x="32" y="142" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Peak Day: <tspan fill="#39d353">32 commits</tspan> (2026-12-12)</text>
     <text x="32" y="164" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Public Repos: <tspan fill="#e6edf3">15</tspan></text>
