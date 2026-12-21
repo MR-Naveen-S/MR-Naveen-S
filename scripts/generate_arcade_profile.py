@@ -226,6 +226,7 @@ def render_terminal_profile_svg(
         ("Data &amp; Sim", "Power BI · QGIS · Tableau · MATLAB/Simulink"),
         ("Patents", "2 Published Indian Patents (2025)"),
         ("Email", "nn9819687@gmail.com"),
+        ("Portfolio", "portfolio-nn-steel.vercel.app"),
         ("LinkedIn", "linkedin.com/in/naveen-s-a5bb17328"),
         ("CodeChef", "codechef.com/users/kpr24cs131"),
         ("LeetCode", "leetcode.com/u/Naveen_S18"),
@@ -248,18 +249,18 @@ def render_terminal_profile_svg(
 
     swatches = ["#0d1117", "#0e4429", "#006d32", "#26a641", "#39d353", "#58a6ff", "#e6edf3"]
     swatch_svg = "".join(
-        f'<rect x="{455 + i * 28}" y="410" width="24" height="14" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.6"/>'
+        f'<rect x="{455 + i * 28}" y="434" width="24" height="14" rx="2" fill="{c}" stroke="#30363d" stroke-width="0.6"/>'
         for i, c in enumerate(swatches)
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 448" width="1100" height="448" role="img" aria-label="Naveen S Terminal Profile">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 472" width="1100" height="472" role="img" aria-label="Naveen S Terminal Profile">
   <defs>
     <clipPath id="termClip">
-      <rect x="0" y="0" width="1100" height="448" rx="12"/>
+      <rect x="0" y="0" width="1100" height="472" rx="12"/>
     </clipPath>
   </defs>
   <g clip-path="url(#termClip)">
-    <rect width="1100" height="448" fill="#0d1117"/>
+    <rect width="1100" height="472" fill="#0d1117"/>
 
     <!-- ASCII Avatar (Left) -->
     <g>{''.join(ascii_svg)}</g>
@@ -268,7 +269,7 @@ def render_terminal_profile_svg(
     <g>{''.join(spec_lines)}</g>
     {swatch_svg}
 
-    <rect x="0.5" y="0.5" width="1099" height="447" rx="11.5" fill="none" stroke="#30363d" stroke-width="1"/>
+    <rect x="0.5" y="0.5" width="1099" height="471" rx="11.5" fill="none" stroke="#30363d" stroke-width="1"/>
   </g>
 </svg>
 """

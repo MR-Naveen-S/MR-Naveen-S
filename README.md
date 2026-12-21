@@ -5,6 +5,9 @@
   <br/>
   <br/>
 
+  <a href="https://portfolio-nn-steel.vercel.app/">
+    <img src="https://img.shields.io/badge/Portfolio-portfolio--nn--steel-39d353?style=for-the-badge&logo=vercel&logoColor=white&labelColor=161b22" alt="Portfolio" />
+  </a>
   <a href="https://www.linkedin.com/in/naveen-s-a5bb17328">
     <img src="https://img.shields.io/badge/LinkedIn-Naveen_S-39d353?style=for-the-badge&logo=linkedin&logoColor=white&labelColor=161b22" alt="LinkedIn" />
   </a>
