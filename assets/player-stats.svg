@@ -22,7 +22,7 @@
     <!-- Panel 2: Live Streak -->
     <text x="510" y="38" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="13" font-weight="700" fill="#39d353">CURRENT STREAK</text>
     <circle cx="510" cy="92" r="34" fill="#161b22" stroke="#39d353" stroke-width="3"/>
-    <text x="510" y="102" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="26" font-weight="800" fill="#e6edf3">4</text>
+    <text x="510" y="102" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="26" font-weight="800" fill="#e6edf3">0</text>
     <text x="510" y="148" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">days</text>
     <text x="510" y="166" text-anchor="middle" font-family="'Cascadia Code', 'Consolas', monospace" font-size="12" fill="#8b949e">Longest Streak: <tspan fill="#39d353" font-weight="700">8 days</tspan></text>
 
